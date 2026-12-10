@@ -40,7 +40,7 @@ Eligibility & Adults admitted with ischaemic stroke and an arrival NIHSS within 
 \addlinespace
 Treatment strategies & Treatment with the trial's reperfusion strategy (IVT and/or MT, early or late/unknown, with or without perfusion imaging for late/unknown treatment) versus no reperfusion treatment. & Treated arm: patients in the band whose recorded treatment exactly matches the trial's pattern. Control arm: patients in the band who received neither IVT nor MT. \\
 \addlinespace
-Assignment & Random allocation at hospital arrival. Allocation is open-label. & Classification by treatment received. Each treated patient is matched 1:1, without replacement within each trial, to an untreated patient on pre-stroke mRS, NIHSS band, age band, AF diagnosis and anticoagulant use for AF. \\
+Assignment & Random allocation at hospital arrival. Allocation is open-label. & Classification by treatment received. Each treated patient is matched 1:1, without replacement within each trial, to an untreated patient on pre-stroke mRS, NIHSS band, age band, AF diagnosis, anticoagulant use for AF and diabetes. \\
 \addlinespace
 Time zero & Stroke onset, from which the timing of treatment is measured. Eligibility is assessed, and treatment assigned, at hospital arrival. & Stroke onset. Treatment is early (within 4.5 hours of onset) or late/unknown (more than 4.5 hours after onset, or onset time not known). Eligibility is assessed at hospital arrival, and treatment status is taken from treatment received at any point during the admission, so time zero, eligibility and assignment are not fully aligned. \\
 \addlinespace
@@ -85,13 +85,14 @@ The comparison strategy in every group is no reperfusion treatment: patients in 
 
 In the target trial, eligible patients would be randomly allocated at hospital arrival. In the emulation, patients are classified by the treatment they received, and matching is used to make treated and untreated patients alike at baseline.
 
-For each trial group, the pool of potential controls is all patients in the same NIHSS band who received neither IVT nor MT and have complete data on the matching variables. Each treated patient is matched 1:1, without replacement within the trial group, to an untreated patient with identical values of five variables\cite{stuart_matching_2010}:
+For each trial group, the pool of potential controls is all patients in the same NIHSS band who received neither IVT nor MT and have complete data on the matching variables. Each treated patient is matched 1:1, without replacement within the trial group, to an untreated patient with identical values of six variables\cite{stuart_matching_2010}:
 \begin{itemize}
 \item pre-stroke mRS;
 \item NIHSS band;
 \item age band;
-\item anticoagulant use for atrial fibrillation (AF); and
-\item AF diagnosis (pre-existing or newly diagnosed on admission).
+\item anticoagulant use for atrial fibrillation (AF);
+\item AF diagnosis (pre-existing or newly diagnosed on admission); and
+\item diabetes.
 \end{itemize}
 These variables describe the patient before or at arrival and are related to both the likelihood of treatment and outcome. Within each combination of matching variables, treated and untreated patients are put in random order and paired off, using a fixed random seed (42). Treated patients without a match, including those missing any matching variable, are excluded from that trial, and the percentage matched is reported for each group. Matching is carried out separately for each trial group, so an untreated patient may serve as a control in more than one group.
 
@@ -128,7 +129,7 @@ Interpreting each comparison as a causal effect requires:
 
 Each trial group is analysed as a separate emulated trial, comparing treated patients with their matched controls. All analyses use paired methods.
 
-\textbf{Baseline characteristics.} Baseline characteristics of the matched patients are described for each trial group. The matching variables are identical between arms by design. For characteristics not used in matching (arrival NIHSS within the band, sex, hypertension, diabetes and congestive heart failure), balance is summarised with the standardised mean difference. Onset-to-treatment times are described for the treated arm.
+\textbf{Baseline characteristics.} Baseline characteristics of the matched patients are described for each trial group. The matching variables are identical between arms by design. For characteristics not used in matching (arrival NIHSS within the band, sex, hypertension and congestive heart failure), balance is summarised with the standardised mean difference. Onset-to-treatment times are described for the treated arm.
 
 \textbf{Binary outcomes.} For good outcome and in-hospital death, the percentage with the outcome in each arm and the difference in percentage points (treated minus untreated) are reported. The 95\% CI of the difference is calculated from the mean and standard deviation of the within-pair differences using a normal approximation. The matched-pair odds ratio is calculated from discordant pairs, with its 95\% CI on the log scale; it is not calculated when there are no discordant pairs in one direction. Differences are tested with McNemar's test\cite{mcnemar_note_1947}, using the exact binomial version when there are fewer than 25 discordant pairs and the continuity-corrected chi-squared version otherwise.
 
@@ -149,7 +150,7 @@ Treated patients missing any matching variable cannot be matched and are exclude
 Sensitivity analyses 1 to 5 repeat the comparisons of good outcome, in-hospital death and discharge mRS, with Holm adjustment across trial groups within each analysis and outcome.
 \begin{enumerate}
 \item \textbf{Exact NIHSS:} add arrival NIHSS score to the matching variables, to remove imbalance in severity within NIHSS bands.
-\item \textbf{More covariates:} add sex, hypertension, diabetes and congestive heart failure to the matching variables.
+\item \textbf{More covariates:} add sex, hypertension and congestive heart failure to the matching variables.
 \item \textbf{Known onset time:} restrict both arms to patients with a known stroke onset time.
 \item \textbf{Large-vessel occlusion:} in groups that include MT, restrict both arms to patients with a recorded large-vessel occlusion (LVO). IVT-only groups are not repeated.
 \item \textbf{Landmark at 1 day:} using the primary matched pairs, keep only pairs in which both patients were still in hospital 1 day after arrival.
