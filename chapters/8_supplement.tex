@@ -22,9 +22,17 @@ Because perfusion imaging is recorded only in the thrombectomy section of SSNAP,
 
 \subsection*{Matching}
 
-For each trial group, the pool of potential controls was all patients in the same NIHSS band who received neither IVT nor MT and who had complete data on the matching variables; in trial groups with any early treatment, untreated patients with an unknown onset time were also excluded from the pool (see below). Each treated patient was matched 1:1 to an untreated patient with identical values of all six matching variables: pre-stroke mRS, NIHSS band, age band, anticoagulant use for AF, AF diagnosis (pre-existing or newly diagnosed on admission) and diabetes\cite{stuart_matching_2010}. Following the principle of risk set matching\cite{li2001balanced}, each control had to be a patient who could still have been treated at the time their matched patient was treated. First, the control had to be in hospital at the time of treatment. SSNAP records length of stay in whole days, so a control was taken to have left hospital at hospital arrival plus length of stay plus one extra day; the extra day ensures that no control who was still in hospital is excluded because of rounding. When both the treated patient's onset-to-treatment time (the earlier of IVT and MT) and the control's onset time were known, the time from onset at which the control left hospital (onset-to-arrival time plus length of stay plus one day) had to be no earlier than the treated patient's onset-to-treatment time. Otherwise, when the treated patient's arrival-to-treatment time was known (including treated patients with an unknown onset time), the control's length of stay plus one day had to be no shorter than the treated patient's arrival-to-treatment time. No check was possible only when the treated patient's treatment time was unknown, and a control with a missing length of stay was used only for such treated patients. Second, when both onset times were known, the control had to have arrived at hospital no later, counted from onset, than the treated patient's treatment time (control onset-to-arrival time no greater than treated onset-to-treatment time). In trial groups with any early treatment, untreated patients with an unknown onset time were not used as controls, so that this check always applied; in groups with only late/unknown treatment it could not be applied when either onset time was unknown. These rules prevent patients who had already died or been discharged, and so could no longer have been treated, or who had not yet arrived, from serving as controls. Within each combination of matching variables, treated patients were taken in descending order of arrival-to-treatment time (those with an unknown treatment time last, with ties in random order), and each was paired with a control chosen at random from those eligible at that time. Each untreated patient could be a control for up to three treated patients within a trial group. Reuse was needed because, in the more severe NIHSS bands, few untreated patients had arrived early enough to be controls for patients given early treatment: with each control used only once, as few as 55\% of treated patients in some early groups could be matched (Supplementary Section~\ref{sec:supp_sensitivity}, analysis 7). Pairs that share a control are not independent, which the paired confidence intervals do not allow for. The requirements for controls to be in hospital at, and to have arrived by, the time of treatment, and the reuse of controls, were added after the study protocol (Supplementary Section~\ref{sec:protocol}) was written. Treated patients left without a match, including those missing any matching variable, were excluded from that trial, and the percentage of treated patients matched was recorded for each group (Supplementary Table~\ref{tab:supp_matching}). Matching was carried out separately for each trial group, so an untreated patient could also serve as a control in more than one trial group. A fixed random seed was used for reproducibility.
+For each trial group, the pool of potential controls was all patients in the same NIHSS band who received neither IVT nor MT and had complete data on the matching variables (no patient in an NIHSS band was missing a matching variable); in trial groups with any early treatment, untreated patients with an unknown onset time were also excluded from the pool (see below). Each treated patient was matched 1:1 to the most similar untreated patient in the pool (nearest-neighbour matching)\cite{rubin_using_1979, rosenbaum_constructing_1985, stuart_matching_2010}. NIHSS band was matched exactly, because each trial is defined within a band. Seven further variables were matched by similarity: arrival NIHSS score, pre-stroke mRS, age band (as the midpoint of the band), anticoagulant use for AF, AF diagnosis (pre-existing or newly diagnosed on admission), diabetes and hypertension. Each variable was divided by its standard deviation among the trial group's treated and untreated patients together, and the distance between a treated patient and a potential control was the Euclidean distance across the seven scaled variables,
+\[
+d = \sqrt{\sum_{k=1}^{7} \left( \frac{x_k - y_k}{s_k} \right)^2},
+\]
+where $x_k$ and $y_k$ are the values of variable $k$ for the treated patient and the potential control, and $s_k$ is its standard deviation. A distance of 0 means that the two patients were identical on every matching variable. Dividing by the standard deviation puts the variables on a common scale: a difference in a rare characteristic, such as anticoagulant use, counts for more than the same difference in a common one, and a difference of one 5-year age band or one NIHSS point counts for less than a difference in a yes/no characteristic. Each treated patient was paired with the eligible control at the smallest distance; among equally close controls, one was chosen at random. No upper limit (caliper) was placed on the distance, so every treated patient with at least one eligible control in the band was matched. How closely pairs agreed is reported for every group (Supplementary Tables~\ref{tab:supp_matching} and~\ref{tab:supp_pair_agreement}).
 
-The matching variables describe the patient before or at admission, and are related to both the likelihood of treatment and outcome. Exact matching was possible because the pool of untreated patients was large.
+Following the principle of risk set matching\cite{li2001balanced, lu_propensity_2005, thomas_matching_2020}, each control had to be a patient who could still have been treated at the time their matched patient was treated. First, the control had to be in hospital at the time of treatment. SSNAP records length of stay in whole days, so a control was taken to have left hospital at hospital arrival plus length of stay plus one extra day; the extra day ensures that no control who was still in hospital is excluded because of rounding. When both the treated patient's onset-to-treatment time (the earlier of IVT and MT) and the control's onset time were known, the time from onset at which the control left hospital (onset-to-arrival time plus length of stay plus one day) had to be no earlier than the treated patient's onset-to-treatment time. Otherwise, when the treated patient's arrival-to-treatment time was known (including treated patients with an unknown onset time), the control's length of stay plus one day had to be no shorter than the treated patient's arrival-to-treatment time. No check was possible only when the treated patient's treatment time was unknown, and a control with a missing length of stay was used only for such treated patients. Second, when both onset times were known, the control had to have arrived at hospital no later, counted from onset, than the treated patient's treatment time (control onset-to-arrival time no greater than treated onset-to-treatment time). In trial groups with any early treatment, untreated patients with an unknown onset time were not used as controls, so that this check always applied; in groups with only late/unknown treatment it could not be applied when either onset time was unknown. These rules prevent patients who had already died or been discharged, and so could no longer have been treated, or who had not yet arrived, from serving as controls, which would otherwise introduce immortal time bias\cite{hernan_specifying_2016}.
+
+Within each NIHSS band, treated patients were taken in descending order of arrival-to-treatment time (those with an unknown treatment time last, with ties in random order), and each was paired with the closest eligible control that had not already been used three times. Because matching was greedy, treated patients matched later could receive a less similar control when the closest controls had already been used. Each untreated patient could be a control for up to three treated patients within a trial group. Reuse was needed because, in the more severe NIHSS bands, few untreated patients had arrived early enough to be controls for patients given early treatment: with each control used only once, 2.7\% to 9.0\% of patients given early IVT in NIHSS 6--25 could not be matched (Supplementary Section~\ref{sec:supp_sensitivity}, analysis 7). Matching with replacement reduces bias by allowing closer matches, at the cost of some precision\cite{abadie_large_2006, stuart_matching_2010}. Pairs that share a control are not independent, which the paired confidence intervals do not allow for\cite{hill_interval_2006}. Treated patients left without a match were excluded from that trial, and the percentage of treated patients matched was recorded for each group (Supplementary Table~\ref{tab:supp_matching}). Matching was carried out separately for each trial group, so an untreated patient could also serve as a control in more than one trial group. A fixed random seed was used for reproducibility.
+
+The matching differs from the study protocol (Supplementary Section~\ref{sec:protocol}) in four ways, all decided after the protocol was written: similarity matching on individual arrival NIHSS score and hypertension replaced exact matching on NIHSS band and five other variables; controls had to be in hospital at, and to have arrived by, the time of treatment; controls could be used up to three times within a trial group; and treated patients were matched in order of arrival-to-treatment time. Similarity matching was adopted because, with exact matching on NIHSS band, treated patients within a band had more severe strokes than their controls, particularly in NIHSS 1--5, and because adding further variables to exact matching left more treated patients unmatched [CHECK: confirm this was a reason for the change].
 
 \subsection*{Outcomes}
 
@@ -41,7 +49,8 @@ Five outcomes were assessed at hospital discharge:
 
 Each trial group was analysed as a separate emulated trial, comparing treated patients with their matched controls. Because controls were chosen to resemble the treated patients, the comparison estimates the average effect of treatment in the treated: the effect in patients like those who actually received each treatment. For each outcome, pairs in which either patient had a missing outcome were excluded, and missing data were not imputed. All analyses used paired methods.
 
-We described the baseline characteristics of the matched patients in each trial group. For characteristics not used in matching (arrival NIHSS within the band, sex, hypertension and congestive heart failure), balance between arms was summarised with the standardised mean difference (SMD): the difference in means between treated and untreated patients divided by the pooled standard deviation. We also described onset-to-treatment times in the treated arm.
+We described the baseline characteristics of the matched patients in each arm of each trial group: age, pre-stroke mRS, arrival NIHSS, AF diagnosis, anticoagulant use for AF, diabetes, hypertension, sex and congestive heart failure, and the time from onset to arrival. Because similarity matching does not make the matching variables identical within pairs, balance between arms was summarised for every characteristic, matched or not, with the standardised mean difference (SMD): the difference in means between treated and untreated patients divided by the pooled standard deviation. An absolute SMD below 0.1 is usually taken to indicate good balance\cite{austin_balance_2009, austin_introduction_2011}. For each trial group we also report the percentage of pairs identical on every matching variable, the median and maximum matching distance, and, for each matching variable, the percentage of pairs with the same value and, for age, pre-stroke mRS and NIHSS, the mean absolute difference within pairs. Onset-to-treatment times are described in the treated arm.
+
 
 For binary outcomes (good outcome and in-hospital death), we report the percentage with the outcome in each arm and the difference in percentage points (treated minus untreated). The 95\% confidence interval (CI) of the difference was calculated from the mean and standard deviation of the within-pair differences using a normal approximation. We also report the matched-pair odds ratio, calculated from discordant pairs as the number of pairs in which only the treated patient had the outcome divided by the number in which only the control had it. Its 95\% CI was calculated on the log scale. The odds ratio was not calculated when there were no discordant pairs in one direction. Differences were tested with McNemar's test\cite{mcnemar_note_1947}, using the exact binomial version when there were fewer than 25 discordant pairs and the continuity-corrected chi-squared version otherwise.
 
@@ -58,170 +67,51 @@ Each trial group has its own matched control group, so each trial estimates the 
 
 \section{Patient flow}\label{sec:supp_flow}
 
-Supplementary Figure~\ref{fig:supp_flow} shows the number of patients at each step, from the cleaned SSNAP data to the matched pairs analysed. Of 452,863 admissions, 68,530 were excluded: 14,274 had no discharge mRS, 54,224 had a haemorrhagic stroke and 32 were recorded as receiving IVT after the start of MT. Of the 384,333 patients in the study population, 40,595 had an arrival NIHSS outside the trial bands (30,191 with NIHSS 0, 7,636 above 25 and 2,768 not recorded). Of the remaining 343,738 patients, 58,073 received IVT and/or MT and 285,665 received neither. Of the treated patients, 3,371 did not fit any trial group (for example, MT in NIHSS 1--10, where no MT groups were defined). Of the 54,702 treated patients in a trial group, 52,657 (96.3\%) were matched; the 2,045 who were not matched had no eligible untreated patient with identical matching variables who had arrived at, and was still in, hospital at the time of treatment. In all, 30,023 different untreated patients were used as controls, some of them for more than one treated patient or in more than one trial group. No pairs were missing good outcome, in-hospital death or discharge mRS. Four pairs were missing length of stay (4 treated patients) and one was missing discharge destination (1 treated patient).
+Supplementary Figure~\ref{fig:supp_flow} shows the number of patients at each step, from the cleaned SSNAP data to the matched pairs analysed. Of 452,863 admissions, 68,530 were excluded: 14,274 had no discharge mRS, 54,224 had a haemorrhagic stroke and 32 were recorded as receiving IVT after the start of MT. Of the 384,333 patients in the study population, 40,595 had an arrival NIHSS outside the trial bands (30,191 with NIHSS 0, 7,636 above 25 and 2,768 not recorded). Of the remaining 343,738 patients, 58,073 received IVT and/or MT and 285,665 received neither. No patient in an NIHSS band was missing a matching variable. Of the treated patients, 3,371 did not fit any trial group (for example, MT in NIHSS 1--10, where no MT groups were defined). Of the 54,702 treated patients in a trial group, 54,701 (100.0\%) were matched; the one patient not matched, in the early MT group in NIHSS 21--25, had no eligible untreated patient who had arrived at, and was still in, hospital at the time of treatment. In all, 28,611 different untreated patients were used as controls, some of them for more than one treated patient or in more than one trial group. No pairs were missing good outcome, in-hospital death or discharge mRS. Four pairs were missing length of stay (4 treated patients) and one was missing discharge destination (1 treated patient).
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\linewidth,height=0.58\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_flow_diagram.png}
+\includegraphics[width=0.9\linewidth,height=0.58\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_similarity_flow_diagram.png}
 \caption{Flow of patients from the cleaned SSNAP data to the matched pairs analysed. Exclusions are shown on the right. Untreated patients could be controls up to three times within a trial group, and in more than one trial group.}
 \label{fig:supp_flow}
-\alttext{Flow chart of boxes joined by arrows, running from 452,863 admissions in the cleaned SSNAP data down to the matched pairs analysed. Boxes branching to the right show the patients excluded at each step: no discharge mRS, haemorrhagic stroke, thrombolysis after thrombectomy, arrival NIHSS outside 1 to 25, and treatment that did not fit any trial group. The final boxes show 52,657 of 54,702 treated patients in 34 trial groups matched to untreated controls.}
+\alttext{Flow chart of boxes joined by arrows, running from 452,863 admissions in the cleaned SSNAP data down to the matched pairs analysed. Boxes branching to the right show the patients excluded at each step: no discharge mRS, haemorrhagic stroke, thrombolysis after thrombectomy, and arrival NIHSS outside 1 to 25. The lower boxes show treated and untreated patients, and 54,701 of 54,702 treated patients in 34 trial groups matched to untreated controls.}
 \end{figure}
 
 \clearpage
 
 \section{Trial groups and matching}
 
-Supplementary Table~\ref{tab:supp_matching} lists all 39 trial groups, with the number of treated patients, the number of potential untreated controls, the number matched 1:1 to an untreated control, and the percentage matched. The untreated pool is the number of patients in the NIHSS band who received neither IVT nor MT and had complete data on the matching variables; in groups with any early treatment, it excludes untreated patients with an unknown onset time. Matching was lowest for early treatment in the more severe NIHSS bands (88.3\% to 90.8\% for early IVT in NIHSS 11--25), where fewer untreated patients had arrived at hospital by the time of treatment. The five IVT late/unknown (perfusion) groups had no treated patients, because perfusion imaging is recorded in the thrombectomy section of SSNAP.
+Supplementary Table~\ref{tab:supp_matching} lists all 39 trial groups, with the number of treated patients, the number of potential untreated controls, the number matched 1:1 to an untreated control, the percentage of pairs identical on every matching variable, and the median and maximum matching distance. The untreated pool is the number of patients in the NIHSS band who received neither IVT nor MT; in groups with any early treatment, it excludes untreated patients with an unknown onset time, so it is smaller for early groups. Every treated patient was matched except one, in the early MT group in NIHSS 21--25 (340 of 341 matched). The control pool fell with severity, from 186,476 in NIHSS 1--5 to 9,424 in NIHSS 21--25. The five IVT late/unknown (perfusion) groups had no treated patients, because perfusion imaging is recorded in the thrombectomy section of SSNAP.
 
-{\small
-\begin{longtable}{p{6.4cm}rrrr}
-\caption{Treated patients and matching in each of the 39 trial groups.}\label{tab:supp_matching}\\
-\toprule
-Trial group & Treated patients & Untreated pool & Matched pairs & Matched, \% \\
-\midrule
-\endfirsthead
-\multicolumn{5}{l}{\textit{(continued)}}\\
-\toprule
-Trial group & Treated patients & Untreated pool & Matched pairs & Matched, \% \\
-\midrule
-\endhead
-\midrule
-\multicolumn{5}{r}{\textit{Continued on next page}}\\
-\endfoot
-\bottomrule
-\endlastfoot
-\multicolumn{5}{l}{\textbf{NIHSS 1--5}}\\
-IVT early & 12,954 & 124,372 & 12,948 & 100.0 \\
-IVT late/unknown & 1,441 & 186,476 & 1,440 & 99.9 \\
-IVT late/unknown (perfusion) & 0 & 186,476 & 0 & -- \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{NIHSS 6--10}}\\
-IVT early & 13,620 & 37,506 & 13,206 & 97.0 \\
-IVT late/unknown & 1,478 & 55,383 & 1,478 & 100.0 \\
-IVT late/unknown (perfusion) & 0 & 55,383 & 0 & -- \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{NIHSS 11--15}}\\
-IVT early & 6,289 & 13,970 & 5,708 & 90.8 \\
-IVT late/unknown & 643 & 20,318 & 642 & 99.8 \\
-IVT late/unknown (perfusion) & 0 & 20,318 & 0 & -- \\
-MT early & 281 & 13,970 & 276 & 98.2 \\
-MT late/unknown & 946 & 20,318 & 944 & 99.8 \\
-MT late/unknown (perfusion) & 428 & 20,318 & 426 & 99.5 \\
-IVT early + MT early & 596 & 13,970 & 581 & 97.5 \\
-IVT early + MT late/unknown & 694 & 13,970 & 689 & 99.3 \\
-IVT early + MT late/unknown (perfusion) & 179 & 13,970 & 179 & 100.0 \\
-IVT late/unknown + MT late/unknown & 116 & 20,318 & 116 & 100.0 \\
-IVT late/unknown + MT late/unknown (perfusion) & 65 & 20,318 & 65 & 100.0 \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{NIHSS 16--20}}\\
-IVT early & 4,563 & 9,649 & 4,090 & 89.6 \\
-IVT late/unknown & 396 & 14,064 & 396 & 100.0 \\
-IVT late/unknown (perfusion) & 0 & 14,064 & 0 & -- \\
-MT early & 410 & 9,649 & 396 & 96.6 \\
-MT late/unknown & 1,070 & 14,064 & 1,063 & 99.3 \\
-MT late/unknown (perfusion) & 492 & 14,064 & 487 & 99.0 \\
-IVT early + MT early & 914 & 9,649 & 873 & 95.5 \\
-IVT early + MT late/unknown & 882 & 9,649 & 872 & 98.9 \\
-IVT early + MT late/unknown (perfusion) & 232 & 9,649 & 229 & 98.7 \\
-IVT late/unknown + MT late/unknown & 137 & 14,064 & 137 & 100.0 \\
-IVT late/unknown + MT late/unknown (perfusion) & 58 & 14,064 & 58 & 100.0 \\
-\addlinespace
-\multicolumn{5}{l}{\textbf{NIHSS 21--25}}\\
-IVT early & 2,870 & 6,484 & 2,534 & 88.3 \\
-IVT late/unknown & 220 & 9,424 & 216 & 98.2 \\
-IVT late/unknown (perfusion) & 0 & 9,424 & 0 & -- \\
-MT early & 341 & 6,484 & 320 & 93.8 \\
-MT late/unknown & 705 & 9,424 & 692 & 98.2 \\
-MT late/unknown (perfusion) & 267 & 9,424 & 264 & 98.9 \\
-IVT early + MT early & 657 & 6,484 & 594 & 90.4 \\
-IVT early + MT late/unknown & 503 & 6,484 & 485 & 96.4 \\
-IVT early + MT late/unknown (perfusion) & 121 & 6,484 & 120 & 99.2 \\
-IVT late/unknown + MT late/unknown & 83 & 9,424 & 82 & 98.8 \\
-IVT late/unknown + MT late/unknown (perfusion) & 51 & 9,424 & 51 & 100.0 \\
-\end{longtable}
-}
-\noindent{\footnotesize (perfusion), late/unknown treatment with perfusion imaging. Treated patients are those in the NIHSS band whose recorded treatment exactly matched the trial group.}
+Across all groups, 45,005 of the 54,701 pairs (82.3\%) were identical on every matching variable. The median matching distance was 0 in every group except early IVT plus early MT in NIHSS 21--25 (0.43); 90\% of pairs had a distance of 0.43 or less and 99\% of 1.40 or less, and the largest distance was 3.35. Pairs were least often identical in the early-treatment groups of the more severe bands (46.7\% with early IVT plus early MT, and 51.3\% with early IVT, in NIHSS 21--25), where few untreated patients with a known onset time had arrived by the time of treatment, and most often in NIHSS 1--5 (97.9\% with early and 99.7\% with late/unknown IVT). Supplementary Table~\ref{tab:supp_pair_agreement} shows how closely pairs agreed on each matching variable. AF diagnosis, anticoagulant use for AF, diabetes and hypertension were the same in 99.7\% to 100\% of pairs in every group. Where pairs differed, it was mainly in age band and, less often, pre-stroke mRS and NIHSS score: by group, pairs shared the same age band in 61.3\% to 99.7\%, the same pre-stroke mRS in 83.0\% to 100\% and the same NIHSS score in 87.0\% to 100\%. The mean absolute difference within pairs was at most 2.25 years for age, 0.21 points for pre-stroke mRS and 0.13 points for NIHSS.
+
+\input{chapters/tables/supp_matching}
+
+\input{chapters/tables/supp_pair_agreement}
+
+\clearpage
 
 \section{Extended results}\label{sec:supp_results}
 
-This section gives the baseline characteristics of the matched patients and the detailed results for each outcome, summarised in the Results section of the main paper.
+This section gives the characteristics of the matched treated and untreated patients in each trial group, and the detailed results for each outcome, summarised in the Results section of the main paper.
 
-\subsection*{Baseline characteristics}
+\subsection*{Characteristics of each comparison group}
 
-Baseline characteristics of the matched patients are given in Supplementary Table~\ref{tab:baseline_matched}. Mean age ranged from 67.0 to 79.4 years across groups. Patients given MT alone often had AF (36\% to 63\%) and were often anticoagulated (23\% to 53\%), compared with 6\% or fewer anticoagulated in groups that included IVT. Patients given MT had little disability before their stroke (pre-stroke mRS 0--2 in 90\% to 99\%). In IVT-only groups, the percentage with pre-stroke mRS 0--2 fell from about 94\% in NIHSS 1--5 to 67\% to 69\% in NIHSS 21--25. Median onset-to-treatment time for early IVT ranged from 117 to 171 minutes. In groups where all treatment was classed as late/unknown, 14\% to 41\% of treated patients had an unknown onset time.
+Supplementary Tables~\ref{tab:supp_baseline_continuous}, \ref{tab:supp_baseline_binary} and~\ref{tab:supp_baseline_timing} describe the treated and matched untreated patients in each trial group, with the standardised mean difference (SMD) between arms for each characteristic.
 
-The matching variables, including diabetes, were identical between arms by design. Balance on characteristics not used in matching was mixed (Supplementary Table~\ref{tab:supp_baseline_unmatched}). Sex, hypertension and heart failure were generally similar between arms (absolute SMD below 0.2 in all but four comparisons, each in a group with fewer than 90 pairs). Arrival NIHSS differed between arms within some bands. In NIHSS 1--5, treated patients had higher scores than their controls (mean 3.7 \textit{vs} 2.5 for early IVT, SMD 0.94; 3.6 \textit{vs} 2.6 for late/unknown IVT, SMD 0.71). In NIHSS 6--20, differences were smaller (SMD $-$0.10 to 0.39). In NIHSS 21--25, arrival NIHSS was similar in the two arms (mean 22.7 to 23.1 in treated patients and 22.6 to 23.0 in controls; SMD $-$0.16 to 0.12).
+\textbf{Balance.} All matching variables were closely balanced in every group: the largest absolute SMD was 0.09 for pre-stroke mRS, 0.08 for age, 0.02 for arrival NIHSS and 0.01 or less for AF diagnosis, anticoagulant use for AF, diabetes and hypertension. The largest SMDs for age and pre-stroke mRS were in the early IVT groups of NIHSS 11--25, where treated patients were slightly younger and less disabled before the stroke than their controls. Mean arrival NIHSS within each band differed by 0.02 points or less between arms (for example, 3.69 in both arms with early IVT in NIHSS 1--5). Sex and congestive heart failure, which were not matched, were mostly well balanced, but the absolute SMD was above 0.1 in 9 groups for sex and 7 for heart failure, largest in small groups (sex 0.28 with early IVT plus late/unknown MT with perfusion imaging in NIHSS 21--25, 121 pairs; heart failure 0.30 with late/unknown IVT plus late/unknown MT with perfusion imaging in NIHSS 11--15, 65 pairs).
+
+\textbf{Who was treated.} Mean age of treated patients ranged from 67.0 to 78.1 years across groups. Patients given MT alone often had AF (37\% to 61\%) and were often anticoagulated (23\% to 54\%), compared with 6\% or fewer anticoagulated in groups that included IVT. Patients given MT had little disability before their stroke (pre-stroke mRS 0--2 in 90\% to 99\%). In IVT-only groups, the percentage with pre-stroke mRS 0--2 fell from 94\% to 95\% in NIHSS 1--5 to 69\% to 70\% in NIHSS 21--25.
+
+\textbf{Timing.} Median onset-to-treatment time ranged from 115 to 171 minutes for early IVT, was 212 to 220 minutes for early MT, and was 485 to 510 minutes for late/unknown MT without perfusion imaging and 617 to 640 minutes with it. Because controls had to have arrived by the time of treatment, controls in early groups arrived at a similar time after onset to their treated patients (for example, a median of 100 \textit{vs} 101 minutes with early IVT in NIHSS 6--10), or somewhat later with early MT alone. In groups with only late/unknown treatment, where the arrival check could not be applied when either onset time was unknown, controls with a known onset time arrived earlier than their treated patients (for example, 188 \textit{vs} 255 minutes with late/unknown IVT in NIHSS 6--10), and the onset time was unknown more often in controls (37\% to 52\%) than in treated patients (14\% to 41\%).
 
 Outcome data were almost complete in the matched pairs. No pairs were missing good outcome, in-hospital death or discharge mRS. Four pairs were excluded from the length of stay analysis and one from the discharge destination analysis because of missing data (length of stay missing for 4 treated patients; discharge destination missing for 1 treated patient).
 
-\begin{landscape}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{0.85}
-\begin{longtable}{p{5.6cm}rrrrrrrrrr}
-\caption{Characteristics used in matching, and treatment times, by trial group.}\label{tab:baseline_matched}\\
-\toprule
-Treatment & Pairs & \makecell{Age, years\\ mean (SD)} & \makecell{Pre-stroke mRS\\ mean (SD)} & \makecell{Pre-stroke\\ mRS 0--2, \%} & AF, \% & \makecell{Anticoagulant\\ for AF, \%} & Diabetes, \% & \makecell{Onset to IVT, min\\ median [IQR]} & \makecell{Onset to MT, min\\ median [IQR]} & \makecell{Onset time\\ unknown, \%} \\
-\midrule
-\endfirsthead
-\multicolumn{11}{l}{\textit{(continued)}}\\
-\toprule
-Treatment & Pairs & \makecell{Age, years\\ mean (SD)} & \makecell{Pre-stroke mRS\\ mean (SD)} & \makecell{Pre-stroke\\ mRS 0--2, \%} & AF, \% & \makecell{Anticoagulant\\ for AF, \%} & Diabetes, \% & \makecell{Onset to IVT, min\\ median [IQR]} & \makecell{Onset to MT, min\\ median [IQR]} & \makecell{Onset time\\ unknown, \%} \\
-\midrule
-\endhead
-\midrule
-\multicolumn{11}{r}{\textit{Continued on next page}}\\
-\endfoot
-\bottomrule
-\endlastfoot
-\multicolumn{11}{l}{\textbf{NIHSS 1--5}}\\
-IVT early & 12,948 & 70.5 (13.1) & 0.52 (0.93) & 93.6 & 12.2 & 2.2 & 19.0 & 170 [135--213] & -- & 0.0 \\
-IVT late/unknown & 1,440 & 69.8 (13.3) & 0.51 (0.88) & 94.9 & 12.4 & 2.9 & 18.7 & 328 [286--438] & -- & 18.3 \\
-\addlinespace
-\multicolumn{11}{l}{\textbf{NIHSS 6--10}}\\
-IVT early & 13,206 & 72.4 (13.3) & 0.80 (1.15) & 87.1 & 15.4 & 2.9 & 21.8 & 165 [132--208] & -- & 0.0 \\
-IVT late/unknown & 1,478 & 72.4 (13.2) & 0.79 (1.12) & 88.8 & 15.3 & 3.4 & 23.5 & 344 [290--480] & -- & 20.6 \\
-\addlinespace
-\multicolumn{11}{l}{\textbf{NIHSS 11--15}}\\
-IVT early & 5,708 & 74.9 (13.2) & 1.09 (1.33) & 79.9 & 21.0 & 3.5 & 22.4 & 165 [131--205] & -- & 0.0 \\
-IVT late/unknown & 642 & 74.1 (12.5) & 1.02 (1.30) & 83.5 & 20.4 & 4.0 & 24.3 & 337 [287--459] & -- & 21.5 \\
-MT early & 276 & 71.4 (13.2) & 0.68 (0.87) & 96.0 & 52.2 & 48.9 & 18.5 & -- & 212 [184--243] & 0.0 \\
-MT late/unknown & 944 & 69.9 (14.3) & 0.56 (0.80) & 97.5 & 36.7 & 26.9 & 16.9 & -- & 510 [358--798] & 13.6 \\
-MT late/unknown (perfusion) & 426 & 71.4 (13.2) & 0.56 (0.82) & 96.7 & 36.4 & 24.9 & 14.3 & -- & 616 [436--990] & 22.5 \\
-IVT early + MT early & 581 & 68.7 (13.7) & 0.34 (0.65) & 98.8 & 17.2 & 2.2 & 10.7 & 122 [104--147] & 220 [187--245] & 0.0 \\
-IVT early + MT late/unknown & 689 & 69.0 (13.2) & 0.36 (0.68) & 98.3 & 25.5 & 2.6 & 15.1 & 170 [135--210] & 350 [312--420] & 0.0 \\
-IVT early + MT late/unknown (perfusion) & 179 & 68.2 (14.0) & 0.33 (0.68) & 97.8 & 21.2 & 5.6 & 14.0 & 171 [141--216] & 399 [328--534] & 0.0 \\
-IVT late/unknown + MT late/unknown & 116 & 69.1 (14.8) & 0.55 (0.86) & 94.8 & 14.7 & 1.7 & 17.2 & 370 [294--507] & 550 [406--707] & 18.1 \\
-IVT late/unknown + MT late/unknown (perfusion) & 65 & 67.0 (13.3) & 0.40 (0.68) & 98.5 & 16.9 & 4.6 & 18.5 & 414 [310--639] & 603 [439--838] & 24.6 \\
-\addlinespace
-\multicolumn{11}{l}{\textbf{NIHSS 16--20}}\\
-IVT early & 4,090 & 77.3 (12.6) & 1.31 (1.45) & 73.2 & 27.9 & 4.4 & 19.6 & 160 [128--200] & -- & 0.0 \\
-IVT late/unknown & 396 & 75.9 (13.4) & 1.22 (1.40) & 76.5 & 24.2 & 4.5 & 24.0 & 349 [294--490] & -- & 24.7 \\
-MT early & 396 & 73.3 (12.5) & 0.72 (0.85) & 96.2 & 60.1 & 49.7 & 17.2 & -- & 212 [182--245] & 0.0 \\
-MT late/unknown & 1,063 & 71.7 (13.5) & 0.59 (0.84) & 97.2 & 44.0 & 30.7 & 18.2 & -- & 489 [360--780] & 16.0 \\
-MT late/unknown (perfusion) & 487 & 70.9 (13.3) & 0.67 (0.93) & 94.3 & 38.2 & 22.8 & 18.5 & -- & 643 [411--920] & 23.6 \\
-IVT early + MT early & 873 & 69.6 (12.7) & 0.41 (0.72) & 98.2 & 23.7 & 2.9 & 14.0 & 120 [99--143] & 215 [182--245] & 0.0 \\
-IVT early + MT late/unknown & 872 & 70.8 (13.4) & 0.42 (0.74) & 97.2 & 23.2 & 4.2 & 15.5 & 166 [132--203] & 342 [304--396] & 0.0 \\
-IVT early + MT late/unknown (perfusion) & 229 & 71.2 (13.4) & 0.44 (0.79) & 96.1 & 20.5 & 2.2 & 14.0 & 163 [127--199] & 368 [319--460] & 0.0 \\
-IVT late/unknown + MT late/unknown & 137 & 69.1 (14.5) & 0.52 (0.84) & 96.4 & 19.0 & 4.4 & 15.3 & 465 [340--646] & 632 [482--792] & 19.0 \\
-IVT late/unknown + MT late/unknown (perfusion) & 58 & 71.8 (12.6) & 0.36 (0.79) & 96.6 & 25.9 & 3.4 & 12.1 & 418 [352--558] & 650 [507--732] & 41.4 \\
-\addlinespace
-\multicolumn{11}{l}{\textbf{NIHSS 21--25}}\\
-IVT early & 2,534 & 79.4 (11.9) & 1.51 (1.51) & 67.2 & 31.8 & 5.0 & 20.6 & 158 [126--193] & -- & 0.0 \\
-IVT late/unknown & 216 & 78.5 (12.8) & 1.51 (1.51) & 69.0 & 30.6 & 6.0 & 17.6 & 321 [286--425] & -- & 25.5 \\
-MT early & 320 & 75.8 (11.7) & 0.88 (0.94) & 93.8 & 62.5 & 53.1 & 15.9 & -- & 213 [176--242] & 0.0 \\
-MT late/unknown & 692 & 74.1 (13.2) & 0.73 (0.92) & 94.8 & 44.4 & 34.4 & 19.2 & -- & 490 [353--810] & 16.3 \\
-MT late/unknown (perfusion) & 264 & 73.2 (13.5) & 0.76 (0.93) & 95.1 & 44.7 & 30.7 & 15.5 & -- & 622 [388--914] & 28.8 \\
-IVT early + MT early & 594 & 72.5 (12.2) & 0.57 (0.85) & 96.8 & 23.6 & 2.7 & 13.1 & 117 [96--142] & 215 [183--245] & 0.0 \\
-IVT early + MT late/unknown & 485 & 73.9 (12.5) & 0.47 (0.79) & 97.9 & 24.3 & 2.9 & 17.1 & 161 [128--197] & 335 [303--390] & 0.0 \\
-IVT early + MT late/unknown (perfusion) & 120 & 71.5 (12.8) & 0.51 (0.88) & 95.0 & 24.2 & 3.3 & 13.3 & 163 [130--196] & 380 [330--526] & 0.0 \\
-IVT late/unknown + MT late/unknown & 82 & 72.0 (12.8) & 0.54 (0.82) & 97.6 & 15.9 & 3.7 & 20.7 & 454 [326--638] & 632 [482--740] & 22.0 \\
-IVT late/unknown + MT late/unknown (perfusion) & 51 & 73.2 (13.3) & 0.76 (1.11) & 90.2 & 29.4 & 3.9 & 9.8 & 452 [330--657] & 588 [460--824] & 21.6 \\
-\end{longtable}
-\vspace{-0.5\baselineskip}
-\noindent{\scriptsize Matched characteristics are identical in the treated and untreated arms. Age is calculated from the midpoints of 5-year age bands. AF includes pre-existing AF and AF newly diagnosed on admission. Treatment times are for the treated arm, in minutes from stroke onset, among patients with a known onset time. SD, standard deviation; IQR, interquartile range. (perfusion), late/unknown treatment with perfusion imaging.}
-\end{landscape}
+\input{chapters/tables/supp_baseline_continuous}
+
+\input{chapters/tables/supp_baseline_binary}
+
+\input{chapters/tables/supp_baseline_timing}
 
 \clearpage
 
@@ -229,179 +119,41 @@ IVT late/unknown + MT late/unknown (perfusion) & 51 & 73.2 (13.3) & 0.76 (1.11) 
 
 \subsubsection*{Good outcome}
 
-Treatment was associated with a higher percentage of patients with a good outcome at discharge in 22 of 34 groups after Holm adjustment, and with a lower percentage in none (Figure~\ref{fig:outcome_target}, Supplementary Table~\ref{tab:supp_outcome_target}). In NIHSS 1--5, early IVT was associated with slightly fewer good outcomes ($-$1.4 percentage points (pp); 95\% CI $-$2.3 to $-$0.4; Holm-adjusted $p = 0.068$), and late/unknown IVT showed no clear difference ($-$2.1 pp, $-$5.2 to 1.0; Holm-adjusted $p = 1.000$). In other bands, early IVT was associated with increases of 9.2 pp (NIHSS 6--10), 13.5 pp (11--15), 11.9 pp (16--20) and 8.2 pp (21--25). The largest differences were seen with early IVT plus early MT: 19.6 pp (NIHSS 11--15), 21.6 pp (16--20) and 17.3 pp (21--25). The 12 groups without a significant difference were the two IVT groups in NIHSS 1--5, early MT in NIHSS 11--15 (276 pairs), late/unknown MT with perfusion imaging in NIHSS 11--15 and 21--25, early IVT plus late/unknown MT with perfusion imaging in NIHSS 11--15 and 21--25, and five groups with late/unknown IVT plus late/unknown MT, each with fewer than 120 pairs.
+Treatment was associated with a higher percentage of patients with a good outcome at discharge in 25 of 34 groups after Holm adjustment, and with a lower percentage in none (Figure~\ref{fig:outcome_target}, Supplementary Table~\ref{tab:supp_outcome_target}). In NIHSS 1--5, early IVT was associated with 4.5 percentage points (pp) more good outcomes (95\% CI 3.5 to 5.5), and late/unknown IVT with 4.8 pp more (1.7 to 7.9; Holm-adjusted $p = 0.029$). In other bands, early IVT was associated with increases of 9.6 pp (NIHSS 6--10), 14.0 pp (11--15), 14.3 pp (16--20) and 10.2 pp (21--25). Early MT alone was associated with increases of 16.4, 17.3 and 15.9 pp in NIHSS 11--15, 16--20 and 21--25. The largest differences among groups with more than 150 pairs were with early IVT plus early MT: 19.8 pp (NIHSS 11--15), 23.4 pp (16--20) and 19.8 pp (21--25). The nine groups without a significant difference, with 51 to 428 pairs, were late/unknown MT with perfusion imaging in NIHSS 11--15 and 21--25, early IVT plus late/unknown MT with perfusion imaging in all three bands, late/unknown IVT in NIHSS 16--20, late/unknown IVT plus late/unknown MT in NIHSS 21--25, and late/unknown IVT plus late/unknown MT with perfusion imaging in NIHSS 16--20 and 21--25.
 
 \subsubsection*{In-hospital death}
 
-In-hospital death was lower in treated patients in 17 groups and higher in 2 groups after Holm adjustment (Figure~\ref{fig:death}, Supplementary Table~\ref{tab:supp_death}). In NIHSS 1--5, deaths were rare but more common in treated patients, with early IVT (2.0\% \textit{vs} 1.4\%; Holm-adjusted $p = 0.006$) and with late/unknown IVT (2.8\% \textit{vs} 1.2\%; $p = 0.048$). In NIHSS 6--10, early IVT was associated with slightly fewer deaths ($-$1.4 pp, $-$1.9 to $-$0.9). The difference in deaths was larger with greater stroke severity. In NIHSS 21--25, in-hospital death was lower by 8.8 pp with early IVT, 15.6 pp with early MT and 21.0 pp with early IVT plus early MT. Late/unknown IVT alone was associated with a statistically significant reduction in deaths only in NIHSS 11--15 ($-$7.0 pp, $-$10.5 to $-$3.5).
+In-hospital death was lower in treated patients in 19 groups after Holm adjustment, and higher in none (Figure~\ref{fig:death}, Supplementary Table~\ref{tab:supp_death}). In NIHSS 1--5, deaths were rare (1.5\% to 2.8\%) and slightly more common in treated patients, but not statistically significantly after Holm adjustment: 0.4 pp (0.0 to 0.7; Holm-adjusted $p = 0.31$) with early IVT and 1.4 pp (0.4 to 2.4; $p = 0.13$) with late/unknown IVT. In NIHSS 6--10, early IVT was associated with 1.5 pp fewer deaths ($-$2.0 to $-$1.0), and late/unknown IVT showed no clear difference. From NIHSS 11 upwards, the reduction in deaths grew with severity: with early IVT 4.0, 8.4 and 11.6 pp, with early MT 5.0 (not statistically significant), 11.2 and 15.6 pp, and with early IVT plus early MT 7.4, 13.0 and 21.8 pp in NIHSS 11--15, 16--20 and 21--25. In NIHSS 21--25, 34\% to 44\% of controls died in hospital.
 
 \subsubsection*{Discharge disability}
 
-Treatment was associated with lower mean discharge mRS in 27 of 34 groups and higher in 1 after Holm adjustment (Figure~\ref{fig:discharge_disability}, Supplementary Table~\ref{tab:supp_discharge_disability}). In NIHSS 1--5, mean discharge mRS was slightly higher with early IVT (0.05, 0.02 to 0.08) and did not differ with late/unknown IVT. In other bands, early IVT was associated with mean reductions of 0.31 to 0.48 mRS points. The largest reductions were with early IVT plus early MT: $-$0.70 (NIHSS 11--15), $-$0.89 (16--20) and $-$1.10 (21--25). The six groups without a significant difference were late/unknown IVT in NIHSS 1--5, three NIHSS 11--15 groups (early MT, and late/unknown MT with perfusion imaging, alone and after early IVT), and late/unknown IVT plus late/unknown MT with perfusion imaging in NIHSS 16--20 and 21--25.
+Treatment was associated with lower mean discharge mRS in 30 of 34 groups after Holm adjustment, and higher in none (Figure~\ref{fig:discharge_disability}, Supplementary Table~\ref{tab:supp_discharge_disability}). In NIHSS 1--5, mean discharge mRS was lower with early IVT ($-$0.16, $-$0.19 to $-$0.13) and late/unknown IVT ($-$0.14, $-$0.23 to $-$0.05). Early IVT alone was associated with reductions of 0.32 (NIHSS 6--10), 0.49 (11--15), 0.61 (16--20) and 0.54 (21--25) points. The largest reductions were with early IVT plus early MT: $-$0.69 (NIHSS 11--15), $-$0.97 (16--20) and $-$1.18 (21--25). The four groups without a significant difference were late/unknown MT with perfusion imaging and early IVT plus late/unknown MT with perfusion imaging in NIHSS 11--15, and late/unknown IVT plus late/unknown MT with perfusion imaging in NIHSS 16--20 and 21--25.
 
 \subsubsection*{Length of stay}
 
-Length of stay was shorter in treated patients in 9 groups and longer in 2 after Holm adjustment (Figure~\ref{fig:length_of_stay}, Supplementary Table~\ref{tab:supp_length_of_stay}). Early IVT was associated with shorter stays in NIHSS 6--20, by 4.3 days (NIHSS 6--10), 6.8 days (11--15) and 5.1 days (16--20), but not in NIHSS 21--25 ($-$0.1 days), and with slightly longer stays in NIHSS 1--5 (0.6 days, 0.1 to 1.0). The largest reductions were with early IVT plus early MT, at 9.4 days (NIHSS 11--15) and 10.8 days (16--20), and with early MT in NIHSS 11--15 (9.8 days). In NIHSS 21--25, stays after late/unknown MT were 8.2 days longer (95\% CI 3.5 to 12.9), alongside 11.6 pp fewer in-hospital deaths in the same group. Differences in length of stay for late/unknown treatment were often not significant. Because length of stay is counted to death for patients who die in hospital, treatment that prevents early deaths can lengthen the average stay (see Sensitivity analyses).
+Length of stay was shorter in treated patients in 10 groups and longer in 1 after Holm adjustment (Figure~\ref{fig:length_of_stay}, Supplementary Table~\ref{tab:supp_length_of_stay}). Early IVT was associated with shorter stays in NIHSS 1--20, by 2.2 days (NIHSS 1--5), 4.3 days (6--10), 6.6 days (11--15) and 4.3 days (16--20), but not in NIHSS 21--25 (1.2 days longer, not statistically significant). The largest reductions were with early IVT plus early MT in NIHSS 11--15 (8.9 days) and 16--20 (9.2 days). With late/unknown IVT in NIHSS 1--5, the median stay was 3 days in treated patients and 4 in controls (Wilcoxon test significant), although the 95\% CI of the mean difference just included zero ($-$1.6 days, $-$3.3 to 0.0). In NIHSS 21--25, stays after late/unknown MT were 6.3 days longer (1.8 to 10.8; Holm-adjusted $p = 0.0498$), alongside 11.1 pp fewer in-hospital deaths in the same group. Because length of stay is counted to death for patients who die in hospital, treatment that prevents early deaths can lengthen the average stay (see Sensitivity analyses, analysis 6).
 
 \subsubsection*{Discharge destination}
 
-Discharge destination differed between treated and untreated patients in 19 of 34 groups after Holm adjustment (Figure~\ref{fig:discharge_destination}, Supplementary Table~\ref{tab:supp_discharge_destination}). Treated patients were more often discharged home or with community team or early supported discharge, and less often discharged to a care home or died in hospital. The combined percentage discharged home or with community team support was 4.5 pp higher in treated patients with early IVT in NIHSS 6--10. With early IVT plus early MT, it was higher by 13.1 pp (NIHSS 11--15), 20.3 pp (16--20) and 27.8 pp (21--25). In NIHSS 1--5, the distribution of destinations differed significantly with early IVT, but discharge home or with community team support was similar between arms (93.9\% \textit{vs} 94.0\%).
-
-
+Discharge destination differed between treated and untreated patients in 24 of 34 groups after Holm adjustment, and in all 24 more treated patients went home, with or without a community team or early supported discharge (Figure~\ref{fig:discharge_destination}, Supplementary Table~\ref{tab:supp_discharge_destination}). Treated patients were less often discharged to a care home or another hospital team, or died in hospital. For example, with early IVT plus early MT in NIHSS 21--25, 69\% of treated patients and 39\% of controls went home, and 18\% and 40\% died. In NIHSS 1--5, most patients went home in both arms; with early IVT slightly more patients went home (93.9\% \textit{vs} 92.4\%) and slightly more died (2.0\% \textit{vs} 1.7\%). The 10 groups without a significant difference were mostly small late/unknown or combined groups, but also included late/unknown IVT in NIHSS 1--5 and 6--10 (about 1,450 pairs each).
 
 \clearpage
 
 \section{Supplementary tables}
 
 {\normalsize
-Supplementary Table~\ref{tab:supp_baseline_unmatched} compares the matched arms on characteristics not used in matching. Supplementary Tables~\ref{tab:supp_outcome_target} to \ref{tab:supp_discharge_destination} give the full results for each emulated target trial, in the same order as the outcome figures. Within each table, trial groups are listed by NIHSS band and named by treatment and timing, with `(perfusion)' marking late/unknown treatment with perfusion imaging. All comparisons are between treated patients and their matched untreated controls, and Holm adjustment is across trial groups within each outcome. Trial groups with no treated patients (IVT late/unknown (perfusion) in every NIHSS band) are not shown.
+Supplementary Tables~\ref{tab:supp_outcome_target} to \ref{tab:supp_discharge_destination} give the full results for each emulated target trial, in the same order as the outcome figures. Within each table, trial groups are listed by NIHSS band and named by treatment and timing, with `(perfusion)' marking late/unknown treatment with perfusion imaging. All comparisons are between treated patients and their matched untreated controls, and Holm adjustment is across trial groups within each outcome. Trial groups with no treated patients (IVT late/unknown (perfusion) in every NIHSS band) are not shown.
 \par}
 
-% Tables generated from the target trial statistics CSV files (one per outcome).
 \begin{landscape}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-
-{\normalsize
-Supplementary Table~\ref{tab:supp_baseline_unmatched} compares the treated and untreated arms on characteristics that were not used in matching: arrival NIHSS within the band, sex, hypertension and congestive heart failure. The standardised mean difference (SMD, treated minus untreated) summarises the imbalance that remains after matching. Absolute values below 0.1 are usually taken to indicate negligible imbalance; in the main text, absolute values of 0.2 or more are described as imbalance.
-\par}
-\bigskip
-
-\begin{longtable}{p{5.6cm}rrrrrrrrrrrr}
-\caption{Characteristics not used in matching in treated patients and matched untreated controls, by trial group.}\label{tab:supp_baseline_unmatched}\\
-\toprule
-Treatment & \multicolumn{3}{c}{Arrival NIHSS, mean} & \multicolumn{3}{c}{Male, \%} & \multicolumn{3}{c}{Hypertension, \%} & \multicolumn{3}{c}{Heart failure, \%} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
- & Treated & Untreated & SMD & Treated & Untreated & SMD & Treated & Untreated & SMD & Treated & Untreated & SMD \\
-\midrule
-\endfirsthead
-\multicolumn{13}{l}{\textit{(continued)}}\\
-\toprule
-Treatment & \multicolumn{3}{c}{Arrival NIHSS, mean} & \multicolumn{3}{c}{Male, \%} & \multicolumn{3}{c}{Hypertension, \%} & \multicolumn{3}{c}{Heart failure, \%} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
- & Treated & Untreated & SMD & Treated & Untreated & SMD & Treated & Untreated & SMD & Treated & Untreated & SMD \\
-\midrule
-\endhead
-\midrule
-\multicolumn{13}{r}{\textit{Continued on next page}}\\
-\endfoot
-\bottomrule
-\endlastfoot
-\multicolumn{13}{l}{\textbf{NIHSS 1--5}}\\
-IVT early & 3.7 & 2.5 & 0.94 & 61.4 & 59.2 & 0.05 & 51.2 & 51.6 & $-$0.01 & 3.5 & 3.4 & 0.00 \\
-IVT late/unknown & 3.6 & 2.6 & 0.71 & 63.7 & 58.9 & 0.10 & 53.9 & 53.4 & 0.01 & 3.3 & 3.7 & $-$0.02 \\
-\addlinespace
-\multicolumn{13}{l}{\textbf{NIHSS 6--10}}\\
-IVT early & 7.6 & 7.5 & 0.10 & 57.2 & 55.9 & 0.03 & 54.0 & 55.2 & $-$0.02 & 4.5 & 5.1 & $-$0.03 \\
-IVT late/unknown & 7.6 & 7.5 & 0.08 & 58.0 & 54.2 & 0.08 & 55.7 & 54.6 & 0.02 & 4.3 & 4.6 & $-$0.01 \\
-\addlinespace
-\multicolumn{13}{l}{\textbf{NIHSS 11--15}}\\
-IVT early & 12.8 & 12.8 & 0.00 & 52.7 & 51.7 & 0.02 & 55.2 & 56.7 & $-$0.03 & 5.1 & 5.9 & $-$0.03 \\
-IVT late/unknown & 12.8 & 12.7 & 0.05 & 51.9 & 52.3 & $-$0.01 & 56.1 & 57.0 & $-$0.02 & 6.9 & 5.1 & 0.07 \\
-MT early & 13.1 & 12.8 & 0.24 & 55.1 & 54.3 & 0.01 & 47.8 & 51.1 & $-$0.07 & 8.3 & 9.8 & $-$0.05 \\
-MT late/unknown & 13.0 & 12.7 & 0.23 & 52.4 & 55.8 & $-$0.07 & 48.6 & 49.8 & $-$0.02 & 7.1 & 6.5 & 0.03 \\
-MT late/unknown (perfusion) & 13.0 & 12.7 & 0.21 & 51.9 & 54.7 & $-$0.06 & 56.3 & 54.7 & 0.03 & 6.6 & 6.6 & 0.00 \\
-IVT early + MT early & 13.2 & 12.8 & 0.28 & 52.3 & 54.2 & $-$0.04 & 42.7 & 46.6 & $-$0.08 & 3.3 & 4.3 & $-$0.05 \\
-IVT early + MT late/unknown & 13.0 & 12.8 & 0.14 & 55.7 & 55.9 & 0.00 & 47.8 & 51.1 & $-$0.07 & 4.1 & 3.6 & 0.02 \\
-IVT early + MT late/unknown (perfusion) & 13.1 & 12.7 & 0.29 & 58.7 & 56.4 & 0.05 & 49.2 & 50.3 & $-$0.02 & 3.4 & 4.5 & $-$0.06 \\
-IVT late/unknown + MT late/unknown & 13.0 & 12.7 & 0.20 & 44.0 & 50.9 & $-$0.14 & 50.9 & 50.9 & 0.00 & 2.6 & 2.6 & 0.00 \\
-IVT late/unknown + MT late/unknown (perfusion) & 13.0 & 12.5 & 0.39 & 55.4 & 58.5 & $-$0.06 & 52.3 & 38.5 & 0.28 & 10.8 & 6.2 & 0.17 \\
-\addlinespace
-\multicolumn{13}{l}{\textbf{NIHSS 16--20}}\\
-IVT early & 17.9 & 17.9 & 0.04 & 48.5 & 46.2 & 0.05 & 57.1 & 53.8 & 0.07 & 7.0 & 7.4 & $-$0.02 \\
-IVT late/unknown & 17.9 & 17.9 & 0.06 & 47.7 & 45.7 & 0.04 & 56.3 & 57.8 & $-$0.03 & 8.3 & 5.6 & 0.11 \\
-MT early & 18.2 & 17.7 & 0.34 & 54.3 & 53.0 & 0.03 & 51.5 & 54.0 & $-$0.05 & 12.4 & 9.6 & 0.09 \\
-MT late/unknown & 18.0 & 17.9 & 0.04 & 51.7 & 50.8 & 0.02 & 50.8 & 52.8 & $-$0.04 & 8.7 & 7.3 & 0.05 \\
-MT late/unknown (perfusion) & 17.8 & 18.0 & $-$0.10 & 53.6 & 50.7 & 0.06 & 50.7 & 53.0 & $-$0.05 & 7.6 & 7.0 & 0.02 \\
-IVT early + MT early & 18.1 & 17.9 & 0.15 & 59.2 & 50.7 & 0.17 & 47.9 & 47.3 & 0.01 & 4.1 & 5.8 & $-$0.08 \\
-IVT early + MT late/unknown & 18.0 & 17.8 & 0.13 & 52.1 & 56.3 & $-$0.09 & 51.7 & 47.9 & 0.08 & 4.5 & 7.1 & $-$0.11 \\
-IVT early + MT late/unknown (perfusion) & 17.9 & 17.8 & 0.06 & 59.0 & 56.8 & 0.04 & 46.7 & 56.3 & $-$0.19 & 4.8 & 3.9 & 0.04 \\
-IVT late/unknown + MT late/unknown & 18.1 & 18.0 & 0.10 & 46.7 & 52.6 & $-$0.12 & 42.3 & 40.1 & 0.04 & 2.2 & 5.1 & $-$0.16 \\
-IVT late/unknown + MT late/unknown (perfusion) & 18.2 & 17.8 & 0.25 & 56.9 & 41.4 & 0.31 & 53.4 & 51.7 & 0.03 & 6.9 & 5.2 & 0.07 \\
-\addlinespace
-\multicolumn{13}{l}{\textbf{NIHSS 21--25}}\\
-IVT early & 22.7 & 22.8 & $-$0.05 & 42.7 & 39.3 & 0.07 & 59.5 & 54.8 & 0.09 & 7.3 & 7.3 & 0.00 \\
-IVT late/unknown & 22.8 & 22.9 & $-$0.09 & 47.7 & 41.7 & 0.12 & 56.9 & 51.4 & 0.11 & 6.0 & 8.3 & $-$0.09 \\
-MT early & 22.9 & 22.8 & 0.08 & 55.9 & 47.5 & 0.17 & 59.7 & 55.0 & 0.09 & 15.9 & 12.2 & 0.11 \\
-MT late/unknown & 22.7 & 22.7 & 0.04 & 51.7 & 48.7 & 0.06 & 54.5 & 55.5 & $-$0.02 & 8.4 & 8.2 & 0.01 \\
-MT late/unknown (perfusion) & 22.7 & 22.8 & $-$0.13 & 53.4 & 51.5 & 0.04 & 52.7 & 58.3 & $-$0.11 & 10.2 & 7.2 & 0.11 \\
-IVT early + MT early & 22.9 & 22.8 & 0.08 & 54.0 & 49.3 & 0.09 & 51.3 & 49.5 & 0.04 & 4.4 & 6.1 & $-$0.08 \\
-IVT early + MT late/unknown & 22.8 & 22.8 & $-$0.06 & 51.3 & 46.6 & 0.09 & 56.1 & 50.1 & 0.12 & 4.3 & 4.1 & 0.01 \\
-IVT early + MT late/unknown (perfusion) & 22.7 & 22.6 & 0.06 & 56.7 & 52.5 & 0.08 & 51.7 & 46.7 & 0.10 & 4.2 & 3.3 & 0.04 \\
-IVT late/unknown + MT late/unknown & 22.7 & 23.0 & $-$0.16 & 50.0 & 45.1 & 0.10 & 51.2 & 52.4 & $-$0.02 & 2.4 & 7.3 & $-$0.23 \\
-IVT late/unknown + MT late/unknown (perfusion) & 23.1 & 22.9 & 0.12 & 43.1 & 47.1 & $-$0.08 & 52.9 & 37.3 & 0.32 & 7.8 & 7.8 & 0.00 \\
-\end{longtable}
-\vspace{-0.5\baselineskip}
-\noindent{\scriptsize SMD, standardised mean difference (treated minus untreated, divided by the pooled standard deviation). (perfusion), late/unknown treatment with perfusion imaging.}
-\clearpage
 
 {\normalsize
 Supplementary Table~\ref{tab:supp_outcome_target} gives the full results for good outcome at discharge, defined as a discharge mRS of 2 or less, or a discharge mRS no worse than before the stroke (Figure~\ref{fig:outcome_target}). For each trial group it shows the number of matched pairs, the number and percentage of patients with a good outcome in each arm, the difference between arms in percentage points, and the matched-pair odds ratio. $p$-values are from McNemar's test, before and after Holm adjustment. Positive differences and odds ratios above 1 favour treatment.
 \par}
 \bigskip
 
-\begin{longtable}{p{5.6cm}rrrrrrr}
-\caption{Good outcome at discharge (mRS $\le$ 2, or no worse than before the stroke) in treated patients and matched untreated controls, by trial group.}\label{tab:supp_outcome_target}\\
-\toprule
-Treatment & Pairs & Treated, n (\%) & Untreated, n (\%) & Difference, pp (95\% CI) & Matched OR (95\% CI) & $p$ & $p$ (Holm) \\
-\midrule
-\endfirsthead
-\multicolumn{8}{l}{\textit{(continued)}}\\
-\toprule
-Treatment & Pairs & Treated, n (\%) & Untreated, n (\%) & Difference, pp (95\% CI) & Matched OR (95\% CI) & $p$ & $p$ (Holm) \\
-\midrule
-\endhead
-\midrule
-\multicolumn{8}{r}{\textit{Continued on next page}}\\
-\endfoot
-\bottomrule
-\endlastfoot
-\multicolumn{8}{l}{\textbf{NIHSS 1--5}}\\
-IVT early & 12,948 & 10,030 (77.5) & 10,207 (78.8) & $-$1.4 ($-$2.3 to $-$0.4) & 0.92 (0.86 to 0.98) & 0.006 & 0.068 \\
-IVT late/unknown & 1,440 & 1,062 (73.8) & 1,092 (75.8) & $-$2.1 ($-$5.2 to 1.0) & 0.89 (0.75 to 1.06) & 0.198 & 1.000 \\
-\addlinespace
-\multicolumn{8}{l}{\textbf{NIHSS 6--10}}\\
-IVT early & 13,206 & 8,340 (63.2) & 7,125 (54.0) & 9.2 (8.1 to 10.3) & 1.51 (1.43 to 1.59) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 1,478 & 873 (59.1) & 716 (48.4) & 10.6 (7.1 to 14.1) & 1.57 (1.35 to 1.83) & $<$0.001 & $<$0.001 \\
-\addlinespace
-\multicolumn{8}{l}{\textbf{NIHSS 11--15}}\\
-IVT early & 5,708 & 2,628 (46.0) & 1,855 (32.5) & 13.5 (11.8 to 15.3) & 1.82 (1.68 to 1.97) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 642 & 272 (42.4) & 195 (30.4) & 12.0 (7.0 to 17.0) & 1.75 (1.38 to 2.24) & $<$0.001 & $<$0.001 \\
-MT early & 276 & 136 (49.3) & 109 (39.5) & 9.8 (1.2 to 18.3) & 1.45 (1.04 to 2.01) & 0.032 & 0.288 \\
-MT late/unknown & 944 & 365 (38.7) & 265 (28.1) & 10.6 (6.5 to 14.7) & 1.68 (1.37 to 2.05) & $<$0.001 & $<$0.001 \\
-MT late/unknown (perfusion) & 426 & 131 (30.8) & 123 (28.9) & 1.9 ($-$4.0 to 7.7) & 1.10 (0.81 to 1.50) & 0.582 & 1.000 \\
-IVT early + MT early & 581 & 345 (59.4) & 231 (39.8) & 19.6 (14.2 to 25.1) & 2.36 (1.83 to 3.04) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown & 689 & 306 (44.4) & 242 (35.1) & 9.3 (4.1 to 14.5) & 1.46 (1.18 to 1.82) & $<$0.001 & 0.010 \\
-IVT early + MT late/unknown (perfusion) & 179 & 71 (39.7) & 70 (39.1) & 0.6 ($-$9.2 to 10.3) & 1.03 (0.66 to 1.59) & 1.000 & 1.000 \\
-IVT late/unknown + MT late/unknown & 116 & 51 (44.0) & 37 (31.9) & 12.1 (0.0 to 24.1) & 1.74 (0.99 to 3.05) & 0.071 & 0.500 \\
-IVT late/unknown + MT late/unknown (perfusion) & 65 & 31 (47.7) & 15 (23.1) & 24.6 (8.0 to 41.3) & 2.78 (1.30 to 5.95) & 0.010 & 0.101 \\
-\addlinespace
-\multicolumn{8}{l}{\textbf{NIHSS 16--20}}\\
-IVT early & 4,090 & 1,267 (31.0) & 780 (19.1) & 11.9 (10.1 to 13.7) & 2.00 (1.79 to 2.22) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 396 & 97 (24.5) & 63 (15.9) & 8.6 (3.0 to 14.1) & 1.72 (1.20 to 2.47) & 0.004 & 0.046 \\
-MT early & 396 & 134 (33.8) & 86 (21.7) & 12.1 (6.0 to 18.2) & 1.87 (1.35 to 2.60) & $<$0.001 & 0.004 \\
-MT late/unknown & 1,063 & 272 (25.6) & 177 (16.7) & 8.9 (5.6 to 12.3) & 1.77 (1.42 to 2.21) & $<$0.001 & $<$0.001 \\
-MT late/unknown (perfusion) & 487 & 128 (26.3) & 67 (13.8) & 12.5 (7.8 to 17.2) & 2.49 (1.73 to 3.57) & $<$0.001 & $<$0.001 \\
-IVT early + MT early & 873 & 374 (42.8) & 185 (21.2) & 21.6 (17.5 to 25.8) & 2.91 (2.32 to 3.66) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown & 872 & 267 (30.6) & 185 (21.2) & 9.4 (5.4 to 13.4) & 1.67 (1.34 to 2.09) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown (perfusion) & 229 & 74 (32.3) & 45 (19.7) & 12.7 (5.1 to 20.2) & 2.12 (1.33 to 3.37) & 0.002 & 0.026 \\
-IVT late/unknown + MT late/unknown & 137 & 55 (40.1) & 27 (19.7) & 20.4 (9.7 to 31.2) & 2.65 (1.52 to 4.62) & $<$0.001 & 0.010 \\
-IVT late/unknown + MT late/unknown (perfusion) & 58 & 15 (25.9) & 9 (15.5) & 10.3 ($-$3.9 to 24.6) & 2.00 (0.75 to 5.33) & 0.238 & 1.000 \\
-\addlinespace
-\multicolumn{8}{l}{\textbf{NIHSS 21--25}}\\
-IVT early & 2,534 & 555 (21.9) & 348 (13.7) & 8.2 (6.1 to 10.2) & 1.81 (1.55 to 2.11) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 216 & 50 (23.1) & 20 (9.3) & 13.9 (7.1 to 20.7) & 3.00 (1.67 to 5.38) & $<$0.001 & 0.004 \\
-MT early & 320 & 84 (26.2) & 40 (12.5) & 13.8 (7.9 to 19.6) & 2.63 (1.69 to 4.10) & $<$0.001 & $<$0.001 \\
-MT late/unknown & 692 & 114 (16.5) & 68 (9.8) & 6.6 (3.1 to 10.2) & 1.84 (1.32 to 2.55) & $<$0.001 & 0.005 \\
-MT late/unknown (perfusion) & 264 & 36 (13.6) & 21 (8.0) & 5.7 (0.4 to 10.9) & 1.83 (1.03 to 3.26) & 0.050 & 0.400 \\
-IVT early + MT early & 594 & 195 (32.8) & 92 (15.5) & 17.3 (12.6 to 22.0) & 2.75 (2.04 to 3.70) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown & 485 & 104 (21.4) & 60 (12.4) & 9.1 (4.5 to 13.6) & 2.00 (1.39 to 2.87) & $<$0.001 & 0.004 \\
-IVT early + MT late/unknown (perfusion) & 120 & 24 (20.0) & 16 (13.3) & 6.7 ($-$2.2 to 15.6) & 1.73 (0.82 to 3.63) & 0.201 & 1.000 \\
-IVT late/unknown + MT late/unknown & 82 & 19 (23.2) & 5 (6.1) & 17.1 (6.4 to 27.7) & 4.50 (1.52 to 13.30) & 0.004 & 0.052 \\
-IVT late/unknown + MT late/unknown (perfusion) & 51 & 6 (11.8) & 7 (13.7) & $-$2.0 ($-$14.8 to 10.9) & 0.83 (0.25 to 2.73) & 1.000 & 1.000 \\
-\end{longtable}
-\vspace{-0.5\baselineskip}
-\noindent{\scriptsize Good outcome is discharge mRS $\le$ 2 or no worse than pre-stroke mRS; higher is better. Difference is treated minus untreated, in percentage points (pp). Matched odds ratio (OR) is calculated from discordant pairs. $p$-values are from McNemar's test; Holm adjustment is across trial groups. (perfusion), late/unknown treatment with perfusion imaging. Trial groups with no treated patients (IVT late/unknown (perfusion) in every NIHSS band) are not shown.}
+\input{chapters/tables/supp_outcome_target}
+
 \clearpage
 
 {\normalsize
@@ -409,68 +161,8 @@ Supplementary Table~\ref{tab:supp_death} gives the full results for in-hospital 
 \par}
 \bigskip
 
-\begin{longtable}{p{5.6cm}rrrrrrr}
-\caption{In-hospital death in treated patients and matched untreated controls, by trial group.}\label{tab:supp_death}\\
-\toprule
-Treatment & Pairs & Treated, n (\%) & Untreated, n (\%) & Difference, pp (95\% CI) & Matched OR (95\% CI) & $p$ & $p$ (Holm) \\
-\midrule
-\endfirsthead
-\multicolumn{8}{l}{\textit{(continued)}}\\
-\toprule
-Treatment & Pairs & Treated, n (\%) & Untreated, n (\%) & Difference, pp (95\% CI) & Matched OR (95\% CI) & $p$ & $p$ (Holm) \\
-\midrule
-\endhead
-\midrule
-\multicolumn{8}{r}{\textit{Continued on next page}}\\
-\endfoot
-\bottomrule
-\endlastfoot
-\multicolumn{8}{l}{\textbf{NIHSS 1--5}}\\
-IVT early & 12,948 & 260 (2.0) & 184 (1.4) & 0.6 (0.3 to 0.9) & 1.43 (1.18 to 1.73) & $<$0.001 & 0.006 \\
-IVT late/unknown & 1,440 & 41 (2.8) & 18 (1.2) & 1.6 (0.6 to 2.6) & 2.44 (1.36 to 4.36) & 0.003 & 0.048 \\
-\addlinespace
-\multicolumn{8}{l}{\textbf{NIHSS 6--10}}\\
-IVT early & 13,206 & 569 (4.3) & 754 (5.7) & $-$1.4 ($-$1.9 to $-$0.9) & 0.73 (0.65 to 0.82) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 1,478 & 75 (5.1) & 83 (5.6) & $-$0.5 ($-$2.1 to 1.1) & 0.89 (0.65 to 1.24) & 0.560 & 1.000 \\
-\addlinespace
-\multicolumn{8}{l}{\textbf{NIHSS 11--15}}\\
-IVT early & 5,708 & 610 (10.7) & 843 (14.8) & $-$4.1 ($-$5.3 to $-$2.9) & 0.68 (0.60 to 0.76) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 642 & 58 (9.0) & 103 (16.0) & $-$7.0 ($-$10.5 to $-$3.5) & 0.50 (0.35 to 0.72) & $<$0.001 & 0.003 \\
-MT early & 276 & 34 (12.3) & 29 (10.5) & 1.8 ($-$3.7 to 7.4) & 1.18 (0.71 to 1.95) & 0.609 & 1.000 \\
-MT late/unknown & 944 & 86 (9.1) & 101 (10.7) & $-$1.6 ($-$4.2 to 1.0) & 0.82 (0.60 to 1.13) & 0.261 & 1.000 \\
-MT late/unknown (perfusion) & 426 & 48 (11.3) & 54 (12.7) & $-$1.4 ($-$5.4 to 2.6) & 0.85 (0.54 to 1.34) & 0.561 & 1.000 \\
-IVT early + MT early & 581 & 22 (3.8) & 51 (8.8) & $-$5.0 ($-$7.8 to $-$2.2) & 0.42 (0.25 to 0.70) & $<$0.001 & 0.017 \\
-IVT early + MT late/unknown & 689 & 32 (4.6) & 74 (10.7) & $-$6.1 ($-$8.8 to $-$3.3) & 0.39 (0.25 to 0.61) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown (perfusion) & 179 & 13 (7.3) & 10 (5.6) & 1.7 ($-$3.6 to 6.9) & 1.30 (0.57 to 2.96) & 0.678 & 1.000 \\
-IVT late/unknown + MT late/unknown & 116 & 6 (5.2) & 20 (17.2) & $-$12.1 ($-$19.7 to $-$4.4) & 0.22 (0.08 to 0.66) & 0.004 & 0.065 \\
-IVT late/unknown + MT late/unknown (perfusion) & 65 & 4 (6.2) & 5 (7.7) & $-$1.5 ($-$10.6 to 7.6) & 0.80 (0.21 to 2.98) & 1.000 & 1.000 \\
-\addlinespace
-\multicolumn{8}{l}{\textbf{NIHSS 16--20}}\\
-IVT early & 4,090 & 913 (22.3) & 1,127 (27.6) & $-$5.2 ($-$7.1 to $-$3.4) & 0.74 (0.67 to 0.82) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 396 & 86 (21.7) & 117 (29.5) & $-$7.8 ($-$13.5 to $-$2.1) & 0.63 (0.44 to 0.89) & 0.010 & 0.138 \\
-MT early & 396 & 62 (15.7) & 84 (21.2) & $-$5.6 ($-$10.7 to $-$0.4) & 0.66 (0.45 to 0.97) & 0.043 & 0.433 \\
-MT late/unknown & 1,063 & 183 (17.2) & 255 (24.0) & $-$6.8 ($-$10.1 to $-$3.5) & 0.63 (0.51 to 0.79) & $<$0.001 & 0.002 \\
-MT late/unknown (perfusion) & 487 & 82 (16.8) & 119 (24.4) & $-$7.6 ($-$12.2 to $-$3.0) & 0.56 (0.39 to 0.80) & 0.002 & 0.030 \\
-IVT early + MT early & 873 & 85 (9.7) & 169 (19.4) & $-$9.6 ($-$12.8 to $-$6.4) & 0.44 (0.33 to 0.58) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown & 872 & 123 (14.1) & 193 (22.1) & $-$8.0 ($-$11.5 to $-$4.5) & 0.56 (0.43 to 0.72) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown (perfusion) & 229 & 28 (12.2) & 42 (18.3) & $-$6.1 ($-$12.4 to 0.1) & 0.59 (0.34 to 1.02) & 0.077 & 0.692 \\
-IVT late/unknown + MT late/unknown & 137 & 12 (8.8) & 27 (19.7) & $-$10.9 ($-$19.0 to $-$2.9) & 0.38 (0.17 to 0.81) & 0.015 & 0.192 \\
-IVT late/unknown + MT late/unknown (perfusion) & 58 & 9 (15.5) & 12 (20.7) & $-$5.2 ($-$20.7 to 10.4) & 0.75 (0.32 to 1.78) & 0.664 & 1.000 \\
-\addlinespace
-\multicolumn{8}{l}{\textbf{NIHSS 21--25}}\\
-IVT early & 2,534 & 861 (34.0) & 1,085 (42.8) & $-$8.8 ($-$11.4 to $-$6.3) & 0.67 (0.60 to 0.75) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 216 & 76 (35.2) & 99 (45.8) & $-$10.6 ($-$19.3 to $-$2.0) & 0.60 (0.40 to 0.92) & 0.023 & 0.270 \\
-MT early & 320 & 80 (25.0) & 130 (40.6) & $-$15.6 ($-$22.5 to $-$8.7) & 0.46 (0.32 to 0.66) & $<$0.001 & $<$0.001 \\
-MT late/unknown & 692 & 190 (27.5) & 270 (39.0) & $-$11.6 ($-$16.2 to $-$7.0) & 0.55 (0.43 to 0.70) & $<$0.001 & $<$0.001 \\
-MT late/unknown (perfusion) & 264 & 56 (21.2) & 105 (39.8) & $-$18.6 ($-$25.6 to $-$11.5) & 0.34 (0.21 to 0.53) & $<$0.001 & $<$0.001 \\
-IVT early + MT early & 594 & 105 (17.7) & 230 (38.7) & $-$21.0 ($-$25.8 to $-$16.3) & 0.31 (0.23 to 0.42) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown & 485 & 97 (20.0) & 182 (37.5) & $-$17.5 ($-$23.0 to $-$12.0) & 0.40 (0.30 to 0.55) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown (perfusion) & 120 & 19 (15.8) & 41 (34.2) & $-$18.3 ($-$29.0 to $-$7.7) & 0.35 (0.18 to 0.68) & 0.002 & 0.033 \\
-IVT late/unknown + MT late/unknown & 82 & 16 (19.5) & 27 (32.9) & $-$13.4 ($-$24.6 to $-$2.3) & 0.35 (0.14 to 0.90) & 0.035 & 0.382 \\
-IVT late/unknown + MT late/unknown (perfusion) & 51 & 8 (15.7) & 16 (31.4) & $-$15.7 ($-$33.4 to 2.0) & 0.47 (0.19 to 1.14) & 0.134 & 1.000 \\
-\end{longtable}
-\vspace{-0.5\baselineskip}
-\noindent{\scriptsize Lower is better. Difference is treated minus untreated, in percentage points (pp). Matched odds ratio (OR) is calculated from discordant pairs. $p$-values are from McNemar's test; Holm adjustment is across trial groups. (perfusion), late/unknown treatment with perfusion imaging. Trial groups with no treated patients (IVT late/unknown (perfusion) in every NIHSS band) are not shown.}
+\input{chapters/tables/supp_death}
+
 \clearpage
 
 {\normalsize
@@ -478,72 +170,8 @@ Supplementary Table~\ref{tab:supp_discharge_disability} gives the full results f
 \par}
 \bigskip
 
-\begin{longtable}{p{5.6cm}rrrrrrrr}
-\caption{Discharge disability (mRS) in treated patients and matched untreated controls, by trial group.}\label{tab:supp_discharge_disability}\\
-\toprule
-Treatment & Pairs & \multicolumn{2}{c}{Treated} & \multicolumn{2}{c}{Untreated} & Mean difference & \multicolumn{2}{c}{$p$} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){8-9}
- & & Mean (SD) & Median [IQR] & Mean (SD) & Median [IQR] & (95\% CI) & Wilcoxon & Holm \\
-\midrule
-\endfirsthead
-\multicolumn{9}{l}{\textit{(continued)}}\\
-\toprule
-Treatment & Pairs & \multicolumn{2}{c}{Treated} & \multicolumn{2}{c}{Untreated} & Mean difference & \multicolumn{2}{c}{$p$} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){8-9}
- & & Mean (SD) & Median [IQR] & Mean (SD) & Median [IQR] & (95\% CI) & Wilcoxon & Holm \\
-\midrule
-\endhead
-\midrule
-\multicolumn{9}{r}{\textit{Continued on next page}}\\
-\endfoot
-\bottomrule
-\endlastfoot
-\multicolumn{9}{l}{\textbf{NIHSS 1--5}}\\
-IVT early & 12,948 & 1.73 (1.37) & 2 [1--3] & 1.68 (1.34) & 1 [1--2] & 0.05 (0.02 to 0.08) & 0.002 & 0.022 \\
-IVT late/unknown & 1,440 & 1.83 (1.43) & 2 [1--3] & 1.78 (1.29) & 2 [1--3] & 0.05 ($-$0.04 to 0.14) & 0.286 & 1.000 \\
-\addlinespace
-\multicolumn{9}{l}{\textbf{NIHSS 6--10}}\\
-IVT early & 13,206 & 2.31 (1.53) & 2 [1--3] & 2.62 (1.56) & 3 [1--4] & $-$0.31 ($-$0.34 to $-$0.28) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 1,478 & 2.41 (1.56) & 2 [1--3] & 2.75 (1.50) & 3 [2--4] & $-$0.34 ($-$0.44 to $-$0.24) & $<$0.001 & $<$0.001 \\
-\addlinespace
-\multicolumn{9}{l}{\textbf{NIHSS 11--15}}\\
-IVT early & 5,708 & 3.03 (1.70) & 3 [2--4] & 3.49 (1.65) & 4 [2--5] & $-$0.46 ($-$0.51 to $-$0.40) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 642 & 3.07 (1.66) & 3 [2--4] & 3.60 (1.60) & 4 [3--5] & $-$0.54 ($-$0.70 to $-$0.37) & $<$0.001 & $<$0.001 \\
-MT early & 276 & 2.82 (1.70) & 3 [2--4] & 3.06 (1.61) & 3 [2--4] & $-$0.24 ($-$0.52 to 0.04) & 0.076 & 0.378 \\
-MT late/unknown & 944 & 3.05 (1.58) & 3 [2--4] & 3.34 (1.53) & 3 [2--4] & $-$0.29 ($-$0.42 to $-$0.15) & $<$0.001 & $<$0.001 \\
-MT late/unknown (perfusion) & 426 & 3.39 (1.59) & 4 [2--4] & 3.36 (1.64) & 3 [2--4] & 0.03 ($-$0.17 to 0.23) & 0.850 & 1.000 \\
-IVT early + MT early & 581 & 2.29 (1.54) & 2 [1--3] & 3.00 (1.67) & 3 [2--4] & $-$0.70 ($-$0.88 to $-$0.53) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown & 689 & 2.77 (1.47) & 3 [2--4] & 3.10 (1.73) & 3 [2--4] & $-$0.33 ($-$0.50 to $-$0.16) & $<$0.001 & 0.002 \\
-IVT early + MT late/unknown (perfusion) & 179 & 2.98 (1.64) & 3 [2--4] & 2.93 (1.55) & 3 [2--4] & 0.06 ($-$0.25 to 0.36) & 0.900 & 1.000 \\
-IVT late/unknown + MT late/unknown & 116 & 2.87 (1.45) & 3 [2--4] & 3.42 (1.63) & 3 [2--4] & $-$0.55 ($-$0.93 to $-$0.17) & 0.005 & 0.036 \\
-IVT late/unknown + MT late/unknown (perfusion) & 65 & 2.58 (1.67) & 3 [1--4] & 3.43 (1.26) & 3 [3--4] & $-$0.85 ($-$1.36 to $-$0.33) & 0.004 & 0.032 \\
-\addlinespace
-\multicolumn{9}{l}{\textbf{NIHSS 16--20}}\\
-IVT early & 4,090 & 3.78 (1.73) & 4 [3--5] & 4.26 (1.54) & 4 [3--6] & $-$0.48 ($-$0.54 to $-$0.41) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 396 & 3.87 (1.56) & 4 [3--5] & 4.38 (1.48) & 4 [4--6] & $-$0.51 ($-$0.71 to $-$0.31) & $<$0.001 & $<$0.001 \\
-MT early & 396 & 3.33 (1.77) & 3 [2--5] & 3.87 (1.68) & 4 [3--5] & $-$0.54 ($-$0.77 to $-$0.31) & $<$0.001 & $<$0.001 \\
-MT late/unknown & 1,063 & 3.60 (1.59) & 4 [3--5] & 4.06 (1.57) & 4 [3--5] & $-$0.46 ($-$0.59 to $-$0.33) & $<$0.001 & $<$0.001 \\
-MT late/unknown (perfusion) & 487 & 3.61 (1.64) & 4 [3--5] & 4.14 (1.51) & 4 [3--5] & $-$0.53 ($-$0.71 to $-$0.35) & $<$0.001 & $<$0.001 \\
-IVT early + MT early & 873 & 2.92 (1.65) & 3 [2--4] & 3.81 (1.63) & 4 [3--5] & $-$0.89 ($-$1.04 to $-$0.74) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown & 872 & 3.42 (1.62) & 4 [2--4] & 3.85 (1.70) & 4 [3--5] & $-$0.43 ($-$0.58 to $-$0.28) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown (perfusion) & 229 & 3.34 (1.63) & 4 [2--4] & 3.80 (1.67) & 4 [3--5] & $-$0.46 ($-$0.75 to $-$0.17) & $<$0.001 & 0.006 \\
-IVT late/unknown + MT late/unknown & 137 & 3.17 (1.65) & 3 [2--4] & 3.93 (1.57) & 4 [3--5] & $-$0.76 ($-$1.15 to $-$0.37) & $<$0.001 & 0.004 \\
-IVT late/unknown + MT late/unknown (perfusion) & 58 & 3.43 (1.80) & 4 [2--5] & 4.02 (1.53) & 4 [3--5] & $-$0.59 ($-$1.16 to $-$0.01) & 0.048 & 0.287 \\
-\addlinespace
-\multicolumn{9}{l}{\textbf{NIHSS 21--25}}\\
-IVT early & 2,534 & 4.31 (1.66) & 5 [3--6] & 4.76 (1.43) & 5 [4--6] & $-$0.45 ($-$0.53 to $-$0.37) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 216 & 4.31 (1.71) & 5 [3--6] & 4.83 (1.44) & 5 [4--6] & $-$0.53 ($-$0.81 to $-$0.25) & $<$0.001 & 0.003 \\
-MT early & 320 & 3.76 (1.71) & 4 [3--5] & 4.53 (1.59) & 5 [4--6] & $-$0.78 ($-$1.03 to $-$0.52) & $<$0.001 & $<$0.001 \\
-MT late/unknown & 692 & 4.15 (1.55) & 4 [3--6] & 4.62 (1.45) & 5 [4--6] & $-$0.47 ($-$0.62 to $-$0.32) & $<$0.001 & $<$0.001 \\
-MT late/unknown (perfusion) & 264 & 4.10 (1.41) & 4 [3--5] & 4.67 (1.46) & 5 [4--6] & $-$0.58 ($-$0.79 to $-$0.36) & $<$0.001 & $<$0.001 \\
-IVT early + MT early & 594 & 3.34 (1.76) & 3 [2--5] & 4.44 (1.63) & 5 [4--6] & $-$1.10 ($-$1.28 to $-$0.92) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown & 485 & 3.79 (1.61) & 4 [3--5] & 4.47 (1.59) & 5 [4--6] & $-$0.67 ($-$0.87 to $-$0.48) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown (perfusion) & 120 & 3.74 (1.49) & 4 [3--5] & 4.35 (1.54) & 4 [4--6] & $-$0.61 ($-$0.97 to $-$0.24) & $<$0.001 & 0.004 \\
-IVT late/unknown + MT late/unknown & 82 & 3.70 (1.65) & 4 [3--5] & 4.52 (1.48) & 5 [4--6] & $-$0.83 ($-$1.29 to $-$0.37) & $<$0.001 & 0.007 \\
-IVT late/unknown + MT late/unknown (perfusion) & 51 & 4.02 (1.50) & 4 [3--5] & 4.29 (1.58) & 4 [3--6] & $-$0.27 ($-$0.89 to 0.34) & 0.463 & 1.000 \\
-\end{longtable}
-\vspace{-0.5\baselineskip}
-\noindent{\scriptsize mRS at discharge (0--6, where 6 is death); lower is better. Mean difference is treated minus untreated within matched pairs. SD, standard deviation; IQR, interquartile range. $p$-values are from the Wilcoxon signed-rank test; Holm adjustment is across trial groups. (perfusion), late/unknown treatment with perfusion imaging. Trial groups with no treated patients (IVT late/unknown (perfusion) in every NIHSS band) are not shown.}
+\input{chapters/tables/supp_discharge_disability}
+
 \clearpage
 
 {\normalsize
@@ -551,72 +179,8 @@ Supplementary Table~\ref{tab:supp_length_of_stay} gives the full results for len
 \par}
 \bigskip
 
-\begin{longtable}{p{5.6cm}rrrrrrrr}
-\caption{Length of stay (days) in treated patients and matched untreated controls, by trial group.}\label{tab:supp_length_of_stay}\\
-\toprule
-Treatment & Pairs & \multicolumn{2}{c}{Treated} & \multicolumn{2}{c}{Untreated} & Mean difference & \multicolumn{2}{c}{$p$} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){8-9}
- & & Mean (SD) & Median [IQR] & Mean (SD) & Median [IQR] & (95\% CI) & Wilcoxon & Holm \\
-\midrule
-\endfirsthead
-\multicolumn{9}{l}{\textit{(continued)}}\\
-\toprule
-Treatment & Pairs & \multicolumn{2}{c}{Treated} & \multicolumn{2}{c}{Untreated} & Mean difference & \multicolumn{2}{c}{$p$} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){8-9}
- & & Mean (SD) & Median [IQR] & Mean (SD) & Median [IQR] & (95\% CI) & Wilcoxon & Holm \\
-\midrule
-\endhead
-\midrule
-\multicolumn{9}{r}{\textit{Continued on next page}}\\
-\endfoot
-\bottomrule
-\endlastfoot
-\multicolumn{9}{l}{\textbf{NIHSS 1--5}}\\
-IVT early & 12,948 & 9.7 (19.3) & 3 [2--8] & 9.1 (18.0) & 3 [1--8] & 0.6 (0.1 to 1.0) & $<$0.001 & 0.004 \\
-IVT late/unknown & 1,440 & 11.6 (23.0) & 3 [2--10] & 10.6 (19.5) & 4 [2--10] & 1.0 ($-$0.5 to 2.6) & 0.514 & 1.000 \\
-\addlinespace
-\multicolumn{9}{l}{\textbf{NIHSS 6--10}}\\
-IVT early & 13,205 & 16.1 (26.3) & 6 [2--18] & 20.4 (28.2) & 9 [3--26] & $-$4.3 ($-$4.9 to $-$3.6) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 1,478 & 19.0 (27.3) & 7 [3--24] & 24.6 (29.6) & 13 [5--34] & $-$5.6 ($-$7.6 to $-$3.6) & $<$0.001 & $<$0.001 \\
-\addlinespace
-\multicolumn{9}{l}{\textbf{NIHSS 11--15}}\\
-IVT early & 5,706 & 24.6 (31.8) & 11 [4--35] & 31.4 (35.5) & 18 [7--45] & $-$6.8 ($-$8.1 to $-$5.6) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 642 & 31.4 (38.4) & 17 [5--46] & 37.5 (38.1) & 24 [8--58] & $-$6.2 ($-$10.3 to $-$2.0) & 0.001 & 0.026 \\
-MT early & 276 & 23.0 (30.2) & 10 [5--30] & 32.8 (34.6) & 19 [7--50] & $-$9.8 ($-$15.1 to $-$4.5) & $<$0.001 & 0.001 \\
-MT late/unknown & 944 & 33.6 (37.4) & 19 [6--50] & 36.4 (36.6) & 26 [9--54] & $-$2.8 ($-$6.1 to 0.4) & 0.020 & 0.442 \\
-MT late/unknown (perfusion) & 426 & 38.2 (39.7) & 26 [8--55] & 37.7 (37.9) & 25 [9--53] & 0.6 ($-$4.8 to 5.9) & 0.880 & 1.000 \\
-IVT early + MT early & 581 & 20.8 (32.4) & 6 [3--22] & 30.2 (36.9) & 16 [5--40] & $-$9.4 ($-$13.5 to $-$5.3) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown & 689 & 30.4 (37.6) & 15 [5--42] & 32.0 (38.3) & 18 [6--46] & $-$1.6 ($-$5.7 to 2.4) & 0.321 & 1.000 \\
-IVT early + MT late/unknown (perfusion) & 179 & 34.2 (36.9) & 18 [6--56] & 37.3 (43.0) & 20 [8--52] & $-$3.1 ($-$11.0 to 4.7) & 0.539 & 1.000 \\
-IVT late/unknown + MT late/unknown & 116 & 32.9 (35.6) & 16 [6--50] & 41.6 (47.8) & 26 [9--58] & $-$8.8 ($-$18.9 to 1.3) & 0.051 & 1.000 \\
-IVT late/unknown + MT late/unknown (perfusion) & 65 & 36.6 (51.9) & 13 [5--58] & 42.3 (43.0) & 28 [10--62] & $-$5.7 ($-$23.7 to 12.3) & 0.196 & 1.000 \\
-\addlinespace
-\multicolumn{9}{l}{\textbf{NIHSS 16--20}}\\
-IVT early & 4,090 & 29.8 (35.0) & 16 [5--44] & 34.9 (37.9) & 21 [7--52] & $-$5.1 ($-$6.7 to $-$3.6) & $<$0.001 & $<$0.001 \\
-IVT late/unknown & 396 & 36.7 (39.0) & 24 [7--55] & 37.1 (33.5) & 28 [10--57] & $-$0.5 ($-$5.3 to 4.4) & 0.429 & 1.000 \\
-MT early & 396 & 33.1 (34.5) & 20 [6--53] & 40.9 (41.7) & 24 [7--61] & $-$7.8 ($-$13.3 to $-$2.3) & 0.013 & 0.310 \\
-MT late/unknown & 1,062 & 39.2 (37.4) & 29 [9--59] & 44.9 (43.0) & 34 [10--65] & $-$5.6 ($-$9.1 to $-$2.1) & 0.002 & 0.042 \\
-MT late/unknown (perfusion) & 487 & 44.6 (42.3) & 35 [11--66] & 47.6 (46.0) & 34 [13--73] & $-$3.0 ($-$8.4 to 2.4) & 0.509 & 1.000 \\
-IVT early + MT early & 873 & 28.8 (38.1) & 13 [4--41] & 39.5 (41.2) & 26 [8--59] & $-$10.8 ($-$14.5 to $-$7.0) & $<$0.001 & $<$0.001 \\
-IVT early + MT late/unknown & 872 & 38.6 (38.5) & 25 [8--60] & 41.2 (44.3) & 26 [7--63] & $-$2.7 ($-$6.6 to 1.3) & 0.724 & 1.000 \\
-IVT early + MT late/unknown (perfusion) & 229 & 38.3 (39.4) & 21 [9--57] & 41.0 (47.4) & 27 [7--58] & $-$2.7 ($-$10.5 to 5.1) & 0.856 & 1.000 \\
-IVT late/unknown + MT late/unknown & 137 & 39.3 (43.7) & 18 [6--66] & 45.8 (50.1) & 33 [8--65] & $-$6.4 ($-$17.9 to 5.0) & 0.467 & 1.000 \\
-IVT late/unknown + MT late/unknown (perfusion) & 58 & 35.7 (37.9) & 22 [8--50] & 44.1 (44.6) & 38 [6--68] & $-$8.4 ($-$26.3 to 9.4) & 0.401 & 1.000 \\
-\addlinespace
-\multicolumn{9}{l}{\textbf{NIHSS 21--25}}\\
-IVT early & 2,534 & 30.4 (37.9) & 16 [6--42] & 30.5 (38.6) & 15 [6--46] & $-$0.1 ($-$2.1 to 2.0) & 0.904 & 1.000 \\
-IVT late/unknown & 216 & 30.7 (35.7) & 15 [6--44] & 33.8 (38.1) & 17 [7--51] & $-$3.1 ($-$9.8 to 3.5) & 0.346 & 1.000 \\
-MT early & 320 & 36.1 (36.8) & 24 [7--55] & 34.2 (39.8) & 18 [6--50] & 1.9 ($-$4.2 to 8.0) & 0.309 & 1.000 \\
-MT late/unknown & 692 & 48.5 (46.3) & 35 [12--72] & 40.3 (43.6) & 25 [7--60] & 8.2 (3.5 to 12.9) & $<$0.001 & 0.010 \\
-MT late/unknown (perfusion) & 264 & 50.8 (46.1) & 40 [15--70] & 45.5 (45.1) & 34 [10--71] & 5.3 ($-$2.2 to 12.9) & 0.115 & 1.000 \\
-IVT early + MT early & 594 & 33.2 (37.9) & 17 [6--50] & 33.6 (34.7) & 21 [7--52] & $-$0.4 ($-$4.6 to 3.7) & 0.707 & 1.000 \\
-IVT early + MT late/unknown & 485 & 42.0 (47.6) & 28 [9--61] & 36.6 (41.1) & 23 [5--53] & 5.4 (0.0 to 10.8) & 0.035 & 0.733 \\
-IVT early + MT late/unknown (perfusion) & 120 & 45.7 (40.0) & 36 [9--72] & 38.6 (39.5) & 26 [6--56] & 7.1 ($-$3.4 to 17.6) & 0.119 & 1.000 \\
-IVT late/unknown + MT late/unknown & 82 & 41.3 (37.5) & 32 [10--62] & 45.1 (40.6) & 30 [14--71] & $-$3.8 ($-$14.9 to 7.4) & 0.440 & 1.000 \\
-IVT late/unknown + MT late/unknown (perfusion) & 51 & 45.0 (36.7) & 38 [14--76] & 41.8 (42.7) & 36 [8--54] & 3.2 ($-$10.9 to 17.2) & 0.599 & 1.000 \\
-\end{longtable}
-\vspace{-0.5\baselineskip}
-\noindent{\scriptsize Length of stay in days, including patients who died in hospital. Mean difference is treated minus untreated within matched pairs. SD, standard deviation; IQR, interquartile range. $p$-values are from the Wilcoxon signed-rank test; Holm adjustment is across trial groups. (perfusion), late/unknown treatment with perfusion imaging. Trial groups with no treated patients (IVT late/unknown (perfusion) in every NIHSS band) are not shown.}
+\input{chapters/tables/supp_length_of_stay}
+
 \clearpage
 
 {\normalsize
@@ -624,104 +188,9 @@ Supplementary Table~\ref{tab:supp_discharge_destination} gives the full results 
 \par}
 \bigskip
 
-\begin{longtable}{p{5.6cm}rlrrrrrrr}
-\caption{Discharge destination in treated patients and matched untreated controls, by trial group.}\label{tab:supp_discharge_destination}\\
-\toprule
-Treatment & Pairs & Arm & \makecell{Home} & \makecell{Community team /\\ ESD} & \makecell{Non-SSNAP\\ hospital team} & \makecell{Care home} & \makecell{Somewhere else} & \makecell{Died} & $p$ (Holm) \\
-\midrule
-\endfirsthead
-\multicolumn{10}{l}{\textit{(continued)}}\\
-\toprule
-Treatment & Pairs & Arm & \makecell{Home} & \makecell{Community team /\\ ESD} & \makecell{Non-SSNAP\\ hospital team} & \makecell{Care home} & \makecell{Somewhere else} & \makecell{Died} & $p$ (Holm) \\
-\midrule
-\endhead
-\midrule
-\multicolumn{10}{r}{\textit{Continued on next page}}\\
-\endfoot
-\bottomrule
-\endlastfoot
-\multicolumn{10}{l}{\textbf{NIHSS 1--5}}\\
-IVT early & 12,948 & Treated & 41.2 & 52.6 & 1.7 & 1.6 & 0.8 & 2.0 & 0.028 \\*
- &  & Untreated & 41.7 & 52.3 & 1.9 & 1.9 & 0.8 & 1.4 &  \\[2pt]
-IVT late/unknown & 1,440 & Treated & 35.1 & 58.3 & 1.7 & 1.2 & 0.8 & 2.8 & 0.257 \\*
- &  & Untreated & 35.7 & 58.1 & 1.9 & 1.9 & 1.1 & 1.2 &  \\[2pt]
-\addlinespace
-\multicolumn{10}{l}{\textbf{NIHSS 6--10}}\\
-IVT early & 13,205 & Treated & 30.9 & 56.8 & 2.9 & 3.9 & 1.1 & 4.3 & $<$0.001 \\*
- &  & Untreated & 25.7 & 57.6 & 4.0 & 5.6 & 1.5 & 5.7 &  \\[2pt]
-IVT late/unknown & 1,478 & Treated & 24.1 & 62.4 & 4.1 & 3.2 & 1.1 & 5.1 & 0.077 \\*
- &  & Untreated & 21.9 & 59.9 & 5.3 & 5.3 & 1.8 & 5.6 &  \\[2pt]
-\addlinespace
-\multicolumn{10}{l}{\textbf{NIHSS 11--15}}\\
-IVT early & 5,708 & Treated & 22.3 & 53.3 & 4.7 & 7.4 & 1.5 & 10.7 & $<$0.001 \\*
- &  & Untreated & 16.9 & 49.4 & 6.4 & 10.5 & 2.0 & 14.8 &  \\[2pt]
-IVT late/unknown & 642 & Treated & 17.3 & 59.7 & 6.7 & 5.9 & 1.4 & 9.0 & $<$0.001 \\*
- &  & Untreated & 14.6 & 48.0 & 7.0 & 12.3 & 2.0 & 16.0 &  \\[2pt]
-MT early & 276 & Treated & 22.5 & 57.2 & 4.3 & 1.1 & 2.5 & 12.3 & 0.104 \\*
- &  & Untreated & 15.9 & 60.5 & 5.1 & 6.2 & 1.8 & 10.5 &  \\[2pt]
-MT late/unknown & 944 & Treated & 16.7 & 61.2 & 6.2 & 4.3 & 2.3 & 9.1 & 0.338 \\*
- &  & Untreated & 14.4 & 57.3 & 8.2 & 6.6 & 2.9 & 10.7 &  \\[2pt]
-MT late/unknown (perfusion) & 426 & Treated & 13.4 & 59.6 & 7.0 & 5.4 & 3.3 & 11.3 & 0.370 \\*
- &  & Untreated & 17.4 & 52.3 & 7.7 & 8.2 & 1.6 & 12.7 &  \\[2pt]
-IVT early + MT early & 581 & Treated & 26.5 & 62.7 & 3.6 & 1.7 & 1.7 & 3.8 & $<$0.001 \\*
- &  & Untreated & 19.4 & 56.6 & 5.5 & 7.2 & 2.4 & 8.8 &  \\[2pt]
-IVT early + MT late/unknown & 689 & Treated & 20.6 & 62.4 & 6.4 & 2.8 & 3.2 & 4.6 & 0.002 \\*
- &  & Untreated & 19.7 & 55.4 & 6.7 & 4.9 & 2.5 & 10.7 &  \\[2pt]
-IVT early + MT late/unknown (perfusion) & 179 & Treated & 20.7 & 60.9 & 6.7 & 2.8 & 1.7 & 7.3 & 1.000 \\*
- &  & Untreated & 17.3 & 62.0 & 5.6 & 6.7 & 2.8 & 5.6 &  \\[2pt]
-IVT late/unknown + MT late/unknown & 116 & Treated & 12.9 & 70.7 & 6.9 & 1.7 & 2.6 & 5.2 & 0.091 \\*
- &  & Untreated & 15.5 & 49.1 & 8.6 & 5.2 & 4.3 & 17.2 &  \\[2pt]
-IVT late/unknown + MT late/unknown (perfusion) & 65 & Treated & 18.5 & 60.0 & 4.6 & 9.2 & 1.5 & 6.2 & 1.000 \\*
- &  & Untreated & 10.8 & 58.5 & 13.8 & 6.2 & 3.1 & 7.7 &  \\[2pt]
-\addlinespace
-\multicolumn{10}{l}{\textbf{NIHSS 16--20}}\\
-IVT early & 4,090 & Treated & 17.6 & 42.0 & 6.3 & 9.7 & 2.2 & 22.3 & $<$0.001 \\*
- &  & Untreated & 11.2 & 36.7 & 7.4 & 14.3 & 2.9 & 27.6 &  \\[2pt]
-IVT late/unknown & 396 & Treated & 11.1 & 49.7 & 6.6 & 8.6 & 2.3 & 21.7 & 0.015 \\*
- &  & Untreated & 10.4 & 34.8 & 9.1 & 12.1 & 4.0 & 29.5 &  \\[2pt]
-MT early & 396 & Treated & 11.4 & 55.3 & 7.6 & 7.3 & 2.8 & 15.7 & 0.704 \\*
- &  & Untreated & 11.4 & 47.2 & 8.1 & 9.8 & 2.3 & 21.2 &  \\[2pt]
-MT late/unknown & 1,063 & Treated & 12.7 & 53.0 & 10.1 & 5.4 & 1.7 & 17.2 & $<$0.001 \\*
- &  & Untreated & 10.0 & 43.0 & 9.2 & 10.7 & 3.1 & 24.0 &  \\[2pt]
-MT late/unknown (perfusion) & 487 & Treated & 11.3 & 55.0 & 7.2 & 7.6 & 2.1 & 16.8 & 0.015 \\*
- &  & Untreated & 10.7 & 43.1 & 8.8 & 8.2 & 4.7 & 24.4 &  \\[2pt]
-IVT early + MT early & 873 & Treated & 15.2 & 64.7 & 5.6 & 2.5 & 2.2 & 9.7 & $<$0.001 \\*
- &  & Untreated & 13.1 & 46.6 & 9.3 & 7.9 & 3.8 & 19.4 &  \\[2pt]
-IVT early + MT late/unknown & 872 & Treated & 14.6 & 55.2 & 10.9 & 4.1 & 1.1 & 14.1 & $<$0.001 \\*
- &  & Untreated & 14.3 & 43.1 & 9.4 & 8.1 & 2.9 & 22.1 &  \\[2pt]
-IVT early + MT late/unknown (perfusion) & 229 & Treated & 13.1 & 59.0 & 9.6 & 4.8 & 1.3 & 12.2 & 0.015 \\*
- &  & Untreated & 16.6 & 39.3 & 10.5 & 11.4 & 3.9 & 18.3 &  \\[2pt]
-IVT late/unknown + MT late/unknown & 137 & Treated & 13.9 & 55.5 & 13.9 & 6.6 & 1.5 & 8.8 & 0.336 \\*
- &  & Untreated & 13.9 & 41.6 & 12.4 & 8.0 & 4.4 & 19.7 &  \\[2pt]
-IVT late/unknown + MT late/unknown (perfusion) & 58 & Treated & 12.1 & 56.9 & 12.1 & 1.7 & 1.7 & 15.5 & 1.000 \\*
- &  & Untreated & 12.1 & 51.7 & 10.3 & 5.2 & 0.0 & 20.7 &  \\[2pt]
-\addlinespace
-\multicolumn{10}{l}{\textbf{NIHSS 21--25}}\\
-IVT early & 2,534 & Treated & 12.9 & 33.3 & 5.5 & 11.9 & 2.4 & 34.0 & $<$0.001 \\*
- &  & Untreated & 9.0 & 26.2 & 5.8 & 13.9 & 2.3 & 42.8 &  \\[2pt]
-IVT late/unknown & 216 & Treated & 10.2 & 38.0 & 5.1 & 10.6 & 0.9 & 35.2 & 0.088 \\*
- &  & Untreated & 6.9 & 26.4 & 4.2 & 12.0 & 4.6 & 45.8 &  \\[2pt]
-MT early & 320 & Treated & 10.0 & 49.4 & 6.9 & 6.9 & 1.9 & 25.0 & $<$0.001 \\*
- &  & Untreated & 9.4 & 30.6 & 6.9 & 11.2 & 1.2 & 40.6 &  \\[2pt]
-MT late/unknown & 692 & Treated & 8.8 & 46.0 & 6.4 & 8.7 & 2.7 & 27.5 & $<$0.001 \\*
- &  & Untreated & 7.2 & 30.1 & 8.4 & 11.3 & 4.0 & 39.0 &  \\[2pt]
-MT late/unknown (perfusion) & 264 & Treated & 4.9 & 54.2 & 6.8 & 7.6 & 5.3 & 21.2 & $<$0.001 \\*
- &  & Untreated & 7.6 & 30.7 & 8.7 & 11.0 & 2.3 & 39.8 &  \\[2pt]
-IVT early + MT early & 594 & Treated & 12.0 & 57.2 & 6.7 & 4.7 & 1.7 & 17.7 & $<$0.001 \\*
- &  & Untreated & 8.4 & 33.0 & 9.1 & 8.2 & 2.5 & 38.7 &  \\[2pt]
-IVT early + MT late/unknown & 485 & Treated & 15.9 & 48.0 & 7.6 & 5.8 & 2.7 & 20.0 & $<$0.001 \\*
- &  & Untreated & 8.0 & 32.8 & 10.5 & 8.7 & 2.5 & 37.5 &  \\[2pt]
-IVT early + MT late/unknown (perfusion) & 120 & Treated & 8.3 & 57.5 & 5.8 & 9.2 & 3.3 & 15.8 & 0.216 \\*
- &  & Untreated & 10.0 & 40.8 & 9.2 & 3.3 & 2.5 & 34.2 &  \\[2pt]
-IVT late/unknown + MT late/unknown & 82 & Treated & 11.0 & 57.3 & 6.1 & 6.1 & 0.0 & 19.5 & 0.216 \\*
- &  & Untreated & 7.3 & 37.8 & 4.9 & 13.4 & 3.7 & 32.9 &  \\[2pt]
-IVT late/unknown + MT late/unknown (perfusion) & 51 & Treated & 9.8 & 49.0 & 13.7 & 11.8 & 0.0 & 15.7 & 1.000 \\*
- &  & Untreated & 7.8 & 39.2 & 13.7 & 7.8 & 0.0 & 31.4 &  \\[2pt]
-\end{longtable}
-\vspace{-0.5\baselineskip}
-\noindent{\scriptsize Values are percentages of patients in each arm. ESD, early supported discharge. Pairs with a missing destination for either patient are excluded. $p$-values are from the Stuart--Maxwell test of marginal homogeneity, Holm-adjusted across trial groups. (perfusion), late/unknown treatment with perfusion imaging. Trial groups with no treated patients (IVT late/unknown (perfusion) in every NIHSS band) are not shown.}
-\end{landscape}
+\input{chapters/tables/supp_discharge_destination}
 
+\end{landscape}
 
 \clearpage
 
@@ -729,52 +198,23 @@ IVT late/unknown + MT late/unknown (perfusion) & 51 & Treated & 9.8 & 49.0 & 13.
 
 The main analysis rests on several design choices and on the assumption that there is no important unmeasured confounding. Each sensitivity analysis below changes one of these choices, or asks how much unmeasured confounding would be needed to change the conclusions. For each, we describe what was done, what it means in practice, and what we found. Analyses 1 to 12 change a design choice; analyses 13 and 14 ask how much unmeasured confounding would be needed to change the conclusions. Analyses 7 to 12 and 14 were added after the study protocol (Supplementary Section~\ref{sec:protocol}) was written. Supplementary Table~\ref{tab:sensitivity} summarises agreement with the primary analysis, and Supplementary Tables~\ref{tab:supp_sens_all_good} and~\ref{tab:supp_sens_all_death} give the difference in good outcome and in-hospital death in every trial group for every analysis that changes the matching, cohort or outcome definition. Supplementary Figures~\ref{fig:supp_sens_good}, \ref{fig:supp_sens_death}, \ref{fig:supp_sens_good_further}, \ref{fig:supp_sens_death_further} and~\ref{fig:supp_sens_outcome_definitions} compare the analyses graphically. Supplementary Table~\ref{tab:supp_evalues} gives E-values, Supplementary Table~\ref{tab:supp_sensemakr} sensemakr robustness values for the main treatment groups, and Supplementary Table~\ref{tab:supp_seeds} the variation from the random choice of controls.
 
-\begin{table}[H]
-\centering
-\small
-\caption{Sensitivity analyses compared with the primary analysis. For each outcome: the number of trial groups in which the difference had the same direction as in the primary analysis; the number with a Holm-adjusted $p < 0.05$ in the primary analysis and in the sensitivity analysis; and the median change in the difference (sensitivity minus primary, percentage points). A negative change for death means fewer deaths in treated patients. The alternative definitions of good outcome (analysis 10) apply to good outcome only. Analysis 11 (random seeds) is summarised in Supplementary Table~\ref{tab:supp_seeds}. Results for each trial group are given in Supplementary Tables~\ref{tab:supp_sens_all_good} and~\ref{tab:supp_sens_all_death}.}
-\label{tab:sensitivity}
-\begin{tabular}{lrrrrrrr}
-\toprule
- & & \multicolumn{3}{c}{Good outcome} & \multicolumn{3}{c}{In-hospital death} \\
-\cmidrule(lr){3-5}\cmidrule(lr){6-8}
-Analysis & Groups & \makecell{Same\\direction} & \makecell{Significant\\(primary $\rightarrow$)} & \makecell{Median\\change} & \makecell{Same\\direction} & \makecell{Significant\\(primary $\rightarrow$)} & \makecell{Median\\change} \\
-\midrule
-Exact NIHSS & 34 & 31 & 22 $\rightarrow$ 25 & 1.7 & 31 & 19 $\rightarrow$ 13 & $-$0.6 \\
-More covariates & 34 & 33 & 22 $\rightarrow$ 22 & $-$0.2 & 32 & 19 $\rightarrow$ 16 & $-$0.1 \\
-Known onset time & 34 & 33 & 22 $\rightarrow$ 18 & $-$0.3 & 32 & 19 $\rightarrow$ 18 & $-$0.7 \\
-LVO (MT groups only) & 24 & 22 & 14 $\rightarrow$ 9 & 7.6 & 21 & 12 $\rightarrow$ 2 & $-$9.5 \\
-Landmark at 1 day & 34 & 34 & 22 $\rightarrow$ 22 & 0.1 & 34 & 19 $\rightarrow$ 17 & 0.0 \\
-\addlinespace
-Controls used once only & 34 & 33 & 22 $\rightarrow$ 24 & 0.3 & 32 & 19 $\rightarrow$ 22 & 0.0 \\
-Unlimited control reuse & 34 & 33 & 22 $\rightarrow$ 21 & 1.2 & 31 & 19 $\rightarrow$ 16 & $-$0.1 \\
-Early/late cut-off 240 min & 34 & 32 & 22 $\rightarrow$ 24 & 1.3 & 30 & 19 $\rightarrow$ 18 & 0.1 \\
-Early/late cut-off 300 min & 34 & 31 & 22 $\rightarrow$ 24 & 0.4 & 30 & 19 $\rightarrow$ 16 & 0.1 \\
-Teams with $\ge$10 thrombectomies & 34 & 33 & 22 $\rightarrow$ 22 & 0.8 & 32 & 19 $\rightarrow$ 18 & 0.0 \\
-Good outcome: mRS 0--2 only & 34 & 33 & 22 $\rightarrow$ 21 & $-$0.1 & -- & -- & -- \\
-Good outcome: mRS 0--1 or no worse & 34 & 32 & 22 $\rightarrow$ 11 & $-$4.3 & -- & -- & -- \\
-Good outcome: mRS 0--3 or no worse & 34 & 31 & 22 $\rightarrow$ 23 & 3.4 & -- & -- & -- \\
-Without age & 34 & 32 & 22 $\rightarrow$ 24 & 2.0 & 32 & 19 $\rightarrow$ 18 & $-$1.3 \\
-Without pre-stroke mRS & 34 & 32 & 22 $\rightarrow$ 10 & $-$4.0 & 32 & 19 $\rightarrow$ 19 & $-$0.7 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{chapters/tables/supp_sensitivity_summary}
 
 \subsection*{1. Matching on exact NIHSS score}
 
-\textbf{What we did.} Arrival NIHSS score was added to the six matching variables, so that each treated patient was paired with an untreated patient with the same NIHSS score, not just the same NIHSS band.
+\textbf{What we did.} Each treated patient had to have the same arrival NIHSS score as their control, instead of NIHSS score being one of the variables matched by similarity.
 
-\textbf{In practice.} The main analysis compared treated and untreated patients within the same severity band, such as NIHSS 1--5. Within a band, though, treated patients tended to have somewhat more severe strokes: in NIHSS 1--5, a treated patient with a score of 4 might be paired with an untreated patient with a score of 2. Because more severe strokes have worse outcomes, this makes treatment look less effective than it is. Pairing on the exact score removes this difference.
+\textbf{In practice.} Within an NIHSS band such as 1--5, treated patients tend to have somewhat more severe strokes than untreated patients, and more severe strokes have worse outcomes. The main analysis balances this by matching on the NIHSS score by similarity, so that pairs can occasionally differ by a point. Requiring the exact score tests whether any remaining difference in severity within pairs affects the results.
 
-\textbf{What we found.} At least 65.0\% of treated patients were still matched in every group (89.7\% overall). The direction of the difference was unchanged in 31 of 34 groups for both good outcome and in-hospital death. The largest change was in mild stroke: with early IVT in NIHSS 1--5, the difference in good outcome changed from $-$1.4 to 4.6 percentage points (3.6 to 5.6), the difference in discharge mRS from 0.05 to $-$0.15 points, and the excess of in-hospital deaths fell from 0.6 to 0.2 percentage points ($-$0.1 to 0.6), which was no longer statistically significant. With late/unknown IVT in NIHSS 1--5, the difference in good outcome changed from $-$2.1 to 4.0 percentage points (0.8 to 7.2). In other bands, the median change was small. This suggests that the main analysis underestimates the benefit of IVT in mild stroke, and that the lack of benefit in the main analysis reflects the more severe strokes of treated patients within the band.
+\textbf{What we found.} 99.7\% to 100\% of treated patients were still matched in every group. The results were close to the main analysis: the median change in good outcome was 0.2 percentage points, and the direction of the difference was unchanged in 32 of 34 groups for good outcome, 33 for in-hospital death and all 34 for discharge mRS. In NIHSS 1--5, the difference in good outcome was 4.6 percentage points with early IVT (4.5 in the main analysis) and 6.3 with late/unknown IVT (4.8). The two changes of direction for good outcome were in small groups with differences close to zero (late/unknown IVT plus late/unknown MT with perfusion imaging in NIHSS 16--20 and 21--25). Matching on the NIHSS score by similarity therefore already balances severity within the bands.
 
 \subsection*{2. Matching on more patient characteristics}
 
-\textbf{What we did.} Sex, hypertension and congestive heart failure were added to the matching variables (diabetes was already a matching variable).
+\textbf{What we did.} Sex and congestive heart failure, the two baseline characteristics not used in the main matching, were added to the matching variables.
 
-\textbf{In practice.} These conditions affect outcome and may also affect whether a patient is treated. If the main results were driven by differences in these conditions between treated and untreated patients, removing those differences should change the results.
+\textbf{In practice.} These characteristics affect outcome and may also affect whether a patient is treated. If the main results were driven by differences in them between treated and untreated patients, removing those differences should change the results.
 
-\textbf{What we found.} At least 63.9\% of treated patients were matched in every group (89.1\% overall). The direction of the difference was unchanged in 33 of 34 groups for good outcome and 32 for death, and the median change was less than half a percentage point. The results do not appear to be explained by these characteristics.
+\textbf{What we found.} 99.7\% to 100\% of treated patients were matched in every group. For good outcome, the median change was 0.0 percentage points and the direction was unchanged in 32 of 34 groups; for in-hospital death, the median change was 0.4 percentage points and the direction was unchanged in 30. The largest changes were in small groups (for example, late/unknown IVT plus late/unknown MT with perfusion imaging in NIHSS 11--15, 65 pairs, from 27.7 to 13.8 percentage points) and for late/unknown IVT in NIHSS 1--5, where the difference in good outcome fell from 4.8 to 2.4 percentage points ($-$0.8 to 5.5; Holm-adjusted $p = 0.92$). With early IVT in NIHSS 1--5 it was 4.6 percentage points. Most results do not appear to be explained by these characteristics, but the benefit of late/unknown IVT in mild stroke is less certain than that of early IVT.
 
 \subsection*{3. Patients with a known onset time only}
 
@@ -782,15 +222,15 @@ Without pre-stroke mRS & 34 & 32 & 22 $\rightarrow$ 10 & $-$4.0 & 32 & 19 $\righ
 
 \textbf{In practice.} In the main analysis, patients whose onset time was not known, including wake-up strokes, were grouped with late treatment (late/unknown), even though some may have been treated early in their stroke. This analysis leaves them out, so that \textit{late} means treatment known to have been given more than 4.5 hours after onset.
 
-\textbf{What we found.} At least 88.3\% of treated patients were matched in every group. The direction of the difference was unchanged in 33 of 34 groups for good outcome and 32 for death. Differences changed little (median 0.3 percentage points less for good outcome), and fewer groups were statistically significant (18 rather than 22 for good outcome), mainly because the late-treatment groups were smaller.
+\textbf{What we found.} Late/unknown groups lost the patients with an unknown onset time (for example, 1,178 of 1,441 treated patients were kept with late/unknown IVT in NIHSS 1--5); early groups were unchanged, because they already used only controls with a known onset time. In all, 53,027 pairs were matched. For good outcome, the median change was $-$0.5 percentage points, the direction was unchanged in 32 of 34 groups, and 21 groups were statistically significant, against 25 in the main analysis. The largest falls were in late groups: for example, in NIHSS 11--15, from 23.3 to 13.7 percentage points with late/unknown IVT plus late/unknown MT, from 16.0 to 10.7 with late/unknown IVT, and from 2.6 to $-$1.8 with late/unknown MT with perfusion imaging. With late/unknown IVT in NIHSS 1--5, the difference in good outcome fell from 4.8 to 1.7 percentage points ($-$1.7 to 5.1), and the excess of in-hospital deaths became 2.0 percentage points (0.8 to 3.1; Holm-adjusted $p = 0.03$). Treatment classed as late because the onset time was unknown therefore contributes to the benefit seen in some late groups, including late/unknown IVT in mild stroke, but most results do not depend on it.
 
 \subsection*{4. Large-vessel occlusion in thrombectomy groups}
 
 \textbf{What we did.} In the 24 trial groups that included MT, both treated and untreated patients were restricted to those with a recorded large-vessel occlusion (LVO). IVT-only groups were not repeated.
 
-\textbf{In practice.} Thrombectomy is only given to patients with a blocked large artery. In the main analysis, the untreated comparison patients for thrombectomy groups did not need to have an LVO, so some will have had a different type of stroke with a different outlook despite the same NIHSS band. This analysis compares like with like: thrombectomy patients with an LVO against untreated patients who also had an LVO.
+\textbf{In practice.} Thrombectomy is only given to patients with a blocked large artery. In the main analysis, the untreated comparison patients for thrombectomy groups did not need to have an LVO, so some will have had a different type of stroke with a different outlook despite a similar NIHSS score. This analysis compares like with like: thrombectomy patients with an LVO against untreated patients who also had an LVO.
 
-\textbf{What we found.} LVO was recorded as present in only 2,649 of 10,228 treated patients (26\%) in the MT groups, and 1,537 of these (58\%) were matched (21\% to 100\% in each group), so these groups were much smaller (7 to 293 matched pairs). The associations were mostly larger than in the main analysis, with a median of 7.6 percentage points more good outcomes and 9.5 percentage points fewer deaths. The direction was unchanged in 22 of 24 groups for good outcome and 21 for death. This suggests that untreated controls without an LVO had a better outlook than treated patients, which would make thrombectomy look less effective in the main analysis. Because LVO was recorded in a minority of patients, and fewer untreated patients with an LVO had arrived by the time of treatment, this analysis may be affected by which patients had LVO recorded.
+\textbf{What we found.} LVO status was recorded for 21.3\% of the study population, and LVO was recorded as present for 2.3\%. In the MT groups, only 14 to 368 treated patients had a recorded LVO, and 98.9\% to 100\% of them were matched (2,648 pairs in all). The associations with good outcome were mostly larger than in the main analysis (median change 10.0 percentage points): for example, in NIHSS 11--15, from 2.6 to 28.1 percentage points with late/unknown MT with perfusion imaging, and from 10.8 to 27.4 with early IVT plus late/unknown MT. Reductions in in-hospital death were also larger (median change $-$6.7 percentage points), for example from 15.6 to 37.2 percentage points with early MT in NIHSS 21--25. The direction was unchanged in 21 of 24 groups for good outcome, 22 for death and all 24 for discharge mRS, but fewer groups were statistically significant because the groups were small. Untreated controls with a recorded LVO are a closer comparison for MT than all untreated patients in the band; their worse outcomes suggest that the main analysis may understate the benefit of MT. Because LVO was recorded for a small and selected minority of patients, these estimates are imprecise.
 
 \subsection*{5. Excluding very early deaths and discharges (landmark at 1 day)}
 
@@ -798,7 +238,7 @@ Without pre-stroke mRS & 34 & 32 & 22 $\rightarrow$ 10 & $-$4.0 & 32 & 19 $\righ
 
 \textbf{In practice.} A patient who dies or deteriorates within hours of arrival may never have the chance to be treated, and so ends up in the untreated group. This makes the untreated group look worse and treatment look better than it is (immortal time bias). Removing pairs affected by very early death or discharge tests whether such patients drive the results.
 
-\textbf{What we found.} At least 96.3\% of pairs were kept in every group. The direction of every difference was unchanged, and the number of statistically significant groups was similar (22 for good outcome, as in the main analysis, and 17 rather than 19 for in-hospital death). Very early deaths and discharges do not explain the results. This check does not remove all forms of immortal time bias, such as deterioration over the first few days.
+\textbf{What we found.} 96.7\% to 100\% of pairs were kept in every group. The direction of every difference was unchanged for good outcome, in-hospital death and discharge mRS, the median change was 0.1 percentage points or less, and the same numbers of groups were statistically significant as in the main analysis. Very early deaths and discharges do not explain the results. This check does not remove all forms of immortal time bias, such as deterioration over the first few days.
 
 \subsection*{6. Length of stay in survivors}
 
@@ -806,19 +246,19 @@ Without pre-stroke mRS & 34 & 32 & 22 $\rightarrow$ 10 & $-$4.0 & 32 & 19 $\righ
 
 \textbf{In practice.} In the main analysis, length of stay for patients who died in hospital was measured to the day of death. A treatment that prevents early deaths can therefore lengthen the average stay, because survivors stay on for rehabilitation. Looking only at survivors separates the effect of treatment on recovery from its effect on survival.
 
-\textbf{What we found.} Stays were shorter with treatment in 12 groups after Holm adjustment, compared with 9 in the main analysis, and longer in 1 (early IVT in NIHSS 1--5, 0.7 days), compared with 2; the median reduction was 4.6 days larger. After late/unknown MT in NIHSS 21--25, the longer stay in the main analysis (8.2 days, statistically significant) became a small difference in survivors (0.6 days shorter, 95\% CI 8.1 days shorter to 6.9 days longer). Early IVT in NIHSS 21--25, with no difference in the main analysis ($-$0.1 days), was associated with stays 6.7 days shorter in survivors ($-$10.3 to $-$3.1). Among patients who survive, treatment is associated with faster discharge.
+\textbf{What we found.} In pairs in which both patients survived, treated patients had shorter stays in 32 of 34 groups, and 17 groups were statistically significant, against 11 in all pairs. The difference grew in severe stroke: in NIHSS 21--25, the difference changed from 1.2 days longer to 2.9 days shorter with early IVT (not statistically significant), from 1.4 to 12.4 days shorter with early IVT plus early MT, and from 6.3 days longer to 1.5 days shorter with late/unknown MT. The neutral or longer stays after treatment in severe stroke in the main analysis therefore reflect fewer early deaths among treated patients; among survivors, treatment is associated with shorter stays.
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_sensitivity_outcome_target_chart.png}
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_similarity_sensitivity_outcome_target_chart.png}
 \caption{Difference in good outcome at discharge (treated minus untreated, percentage points) with 95\% CI in each trial group, in the primary analysis and five sensitivity analyses. Filled markers show a Holm-adjusted $p < 0.05$ within that analysis. The LVO analysis includes only trial groups with MT.}
 \label{fig:supp_sens_good}
-\alttext{Dot plot with a vertical list of trial groups. For each group, the difference in good outcome between treated and matched untreated patients, with its 95\% confidence interval, is shown for the primary analysis and for five sensitivity analyses side by side, with a vertical line at zero. The estimates mostly overlap. Matching on exact NIHSS turns a small negative difference into a positive one for thrombolysis in NIHSS 1--5, and restricting to large-vessel occlusion gives larger differences in thrombectomy groups.}
+\alttext{Dot plot with a vertical list of trial groups. For each group, the difference in good outcome between treated and matched untreated patients, with its 95\% confidence interval, is shown for the primary analysis and for five sensitivity analyses side by side, with a vertical line at zero. The estimates mostly overlap. Restricting to patients with a known onset time gives smaller differences in some late treatment groups, and restricting to large-vessel occlusion gives larger differences in thrombectomy groups.}
 \end{figure}
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_sensitivity_death_chart.png}
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_similarity_sensitivity_death_chart.png}
 \caption{Difference in in-hospital death (treated minus untreated, percentage points) with 95\% CI in each trial group, in the primary analysis and five sensitivity analyses. Negative values mean fewer deaths in treated patients. Filled markers show a Holm-adjusted $p < 0.05$ within that analysis. The LVO analysis includes only trial groups with MT.}
 \label{fig:supp_sens_death}
 \alttext{Dot plot with a vertical list of trial groups. For each group, the difference in in-hospital death between treated and matched untreated patients, with its 95\% confidence interval, is shown for the primary analysis and for five sensitivity analyses side by side, with a vertical line at zero. The estimates mostly overlap. Restricting to large-vessel occlusion gives larger reductions in death in thrombectomy groups.}
@@ -830,9 +270,9 @@ Without pre-stroke mRS & 34 & 32 & 22 $\rightarrow$ 10 & $-$4.0 & 32 & 19 $\righ
 
 \textbf{What we did.} In the main analysis, each untreated patient could be a control up to three times within a trial group. We repeated the matching allowing each untreated patient to be a control only once (matching without replacement), and then without limit, within a trial group. The matching was otherwise as in the main analysis, including the requirements that controls had arrived at, and were still in, hospital at the time of treatment.
 
-\textbf{In practice.} Matching without replacement can leave treated patients unmatched when there are fewer suitable untreated patients than treated patients with the same characteristics, and the treated patients left unmatched may differ from the rest. This is a particular problem for early treatment in severe stroke, because controls must have arrived by the time of treatment and few untreated patients arrive that early. Allowing controls to be reused lets more treated patients be matched, but pairs that share a control are not independent, which the paired confidence intervals do not allow for, and each reused control has more influence on the result.
+\textbf{In practice.} Matching without replacement can leave treated patients unmatched when there are fewer suitable untreated patients than treated patients, and the closest controls are used up sooner, so treated patients matched later may receive less similar controls. This is a particular problem for early treatment in severe stroke, because controls must have arrived by the time of treatment and few untreated patients arrive that early. Allowing controls to be reused lets more treated patients be matched to close controls, but pairs that share a control are not independent, which the paired confidence intervals do not allow for, and each reused control has more influence on the result.
 
-\textbf{What we found.} With each control used only once, 42,532 of 54,702 treated patients (77.8\%) were matched, and only 54.7\% to 61.6\% of patients given early IVT in NIHSS 6--25; without limit, 54,240 (99.2\%) were matched. The estimates changed little: the median change in good outcome was 0.3 percentage points with single use and 1.2 without limit, and 0.0 and $-$0.1 for in-hospital death. The direction of the difference was unchanged in 33 of 34 groups for good outcome with both, and in 32 and 31 groups for death. The number of statistically significant groups was similar (24 and 21 against 22 for good outcome; 22 and 16 against 19 for death). The remaining changes were mainly in small groups and reflect a different random choice of controls (analysis 11) as much as reuse. Allowing each control to be used up to three times therefore increases the number of matched patients without changing the conclusions.
+\textbf{What we found.} With each control used only once, 53,462 pairs were matched; 91.0\% to 97.3\% of patients given early IVT in NIHSS 6--25 were matched (lowest in NIHSS 16--20, 4,154 of 4,563), and 97.3\% to 100\% in the other groups. The difference in good outcome changed little overall (median change 0.4 percentage points; direction unchanged in 33 of 34 groups; 24 groups statistically significant, against 25), but fell with early IVT in NIHSS 16--20, from 14.3 to 9.6 percentage points. The reduction in discharge mRS with early IVT became larger in NIHSS 6--10 ($-$0.32 to $-$0.72) and 11--15 ($-$0.49 to $-$0.85). Without a limit on reuse, 54,701 pairs were matched (99.7\% to 100\% in every group), the median change in good outcome was $-$0.1 percentage points, the direction was unchanged in 32 of 34 groups and 22 groups were statistically significant. For in-hospital death, the median change was $-$0.1 (single use) and 0.5 (no limit) percentage points. The larger changes in the large early IVT groups with single use may reflect less similar controls for treated patients matched later. Allowing each control to be used up to three times keeps all but one treated patient while limiting the influence of any one control.
 
 \subsection*{8. Early/late cut-off}
 
@@ -840,7 +280,7 @@ Without pre-stroke mRS & 34 & 32 & 22 $\rightarrow$ 10 & $-$4.0 & 32 & 19 $\righ
 
 \textbf{In practice.} The 4.5-hour cut-off reflects the time window in which the benefit of IVT is established, but any single boundary is somewhat arbitrary, particularly for MT. Moving the boundary also moves patients between the early and late groups, so this analysis tests whether the comparison of early and late treatment depends on exactly where the line is drawn.
 
-\textbf{What we found.} Group sizes changed with the cut-off: for example, the IVT late/unknown group in NIHSS 1--5 had 2,983 treated patients with a 240-minute cut-off and 1,013 with a 300-minute cut-off, compared with 1,441 with 270 minutes. The direction of the difference in good outcome was unchanged in 32 (240 minutes) and 31 (300 minutes) of 34 groups, with median changes of 1.3 and 0.4 percentage points. The difference with late/unknown IVT in NIHSS 1--5 remained close to zero (0.1 and 0.9 percentage points). The largest changes were in small groups, such as early MT in NIHSS 11--15 (20.0 and 15.1 percentage points, against 9.8). With both cut-offs, early treatment was associated with larger differences than late/unknown treatment for MT alone, and for MT after early IVT, in every NIHSS band; in the main analysis, this was so for MT after early IVT in every band, and for MT alone in NIHSS 16--20 and 21--25.
+\textbf{What we found.} Group sizes changed with the cut-off: for example, the late/unknown IVT group in NIHSS 1--5 had 2,983 treated patients with a 240-minute cut-off and 1,013 with a 300-minute cut-off, compared with 1,441 with 270 minutes. The direction of the difference in good outcome was unchanged in 32 (240 minutes) and 31 (300 minutes) of 34 groups, with median changes of 0.6 and $-$0.3 percentage points, and 29 and 23 groups were statistically significant (25 in the main analysis). In NIHSS 1--5 the differences remained positive: 4.9 and 4.8 percentage points with early IVT, and 4.6 and 3.4 with late/unknown IVT (the 95\% CI included zero only for late/unknown IVT with the 300-minute cut-off, $-$0.4 to 7.1). The largest changes were in small groups: for example, late/unknown IVT plus late/unknown MT with perfusion imaging in NIHSS 16--20 changed from 0.0 to 15.2 (240 minutes) and 9.3 (300 minutes) percentage points. The conclusions do not depend on the choice of 270 minutes as the cut-off.
 
 \subsection*{9. Stroke teams with access to thrombectomy}
 
@@ -848,7 +288,7 @@ Without pre-stroke mRS & 34 & 32 & 22 $\rightarrow$ 10 & $-$4.0 & 32 & 19 $\righ
 
 \textbf{In practice.} Untreated patients admitted to hospitals without access to thrombectomy might differ from those admitted to thrombectomy-capable hospitals, in their care as well as in their characteristics. Restricting to teams that gave thrombectomy compares patients who were all seen by services with access to it.
 
-\textbf{What we found.} 114 of 116 stroke teams gave at least 10 thrombectomies, and they admitted 99.8\% of the study population, so the restriction removed very few patients. The results were close to the main analysis: the direction of the difference was unchanged in 33 of 34 groups for good outcome and 32 for in-hospital death, with median changes of 0.8 and 0.0 percentage points. The changes were mainly in small groups, and reflect a new random choice of controls (analysis 11) rather than the restriction itself.
+\textbf{What we found.} 114 of 116 stroke teams gave at least 10 thrombectomies, and they admitted 99.8\% of the study population, so the restriction removed very few patients. The results were close to the main analysis: for good outcome, the median change was 0.4 percentage points, the direction was unchanged in 32 of 34 groups and 21 groups were statistically significant (25 in the main analysis). The changes were mainly in small groups (for example, late/unknown IVT plus late/unknown MT with perfusion imaging in NIHSS 11--15, from 27.7 to 15.4 percentage points, and early MT in NIHSS 11--15, from 16.4 to 11.4, Holm-adjusted $p = 0.09$), and lay within the range seen with different random choices of control (analysis 11), rather than reflecting the restriction itself.
 
 \subsection*{10. Definition of good outcome}
 
@@ -856,237 +296,37 @@ Without pre-stroke mRS & 34 & 32 & 22 $\rightarrow$ 10 & $-$4.0 & 32 & 19 $\righ
 
 \textbf{In practice.} The main outcome counts a return to the patient's pre-stroke level of disability as a good outcome, so that patients with pre-stroke disability can be included. Trials often use mRS 0--1 (excellent outcome) or 0--2 (functional independence). The stricter and looser definitions show whether the conclusions depend on where the line between a good and a poor outcome is drawn.
 
-\textbf{What we found.} With mRS 0--2 only, the results were almost identical to the main analysis (median change $-$0.1 percentage points; 21 groups statistically significant, against 22 in the main analysis). With the stricter outcome of mRS 0--1 or no worse than before the stroke, differences were smaller in most groups (median change $-$4.3 percentage points; 11 groups significant): for example, early IVT plus early MT in NIHSS 11--15 fell from 19.6 to 13.9 percentage points. With early IVT in NIHSS 1--5 it was unchanged ($-$1.4 percentage points). With the looser outcome of mRS 0--3 or no worse than before the stroke, differences were larger in severe stroke (median change 3.4 percentage points; 23 groups significant): for example, early IVT plus early MT in NIHSS 21--25 rose from 17.3 to 31.3 percentage points. Early IVT in NIHSS 1--5 changed to $-$0.7 percentage points (not significant), because most patients with mild stroke reach this outcome with or without treatment. For every definition, the direction of the difference was unchanged in at least 31 of 34 groups (Supplementary Figure~\ref{fig:supp_sens_outcome_definitions}).
+\textbf{What we found.} With mRS 0--2 only, the results were almost the same as in the main analysis (median change $-$0.2 percentage points; 25 groups statistically significant). With the stricter outcome of mRS 0--1 or no worse than before the stroke, differences were smaller in most groups (median change $-$5.0 percentage points; 18 groups significant): for example, early IVT plus early MT in NIHSS 16--20 fell from 23.4 to 12.1 percentage points. In NIHSS 1--5, however, the differences with IVT rose (early 4.5 to 6.1, late/unknown 4.8 to 6.7 percentage points), suggesting that in mild stroke IVT is associated mainly with more patients recovering fully. With the looser outcome of mRS 0--3 or no worse than before the stroke, differences were larger in severe stroke (median change 3.5 percentage points; 29 groups significant): for example, early IVT plus early MT in NIHSS 21--25 rose from 19.8 to 32.6 percentage points. In NIHSS 1--5 the IVT differences fell (early 4.5 to 2.2, late/unknown 4.8 to 0.9), because most patients with mild stroke reach this outcome with or without treatment (Supplementary Figure~\ref{fig:supp_sens_outcome_definitions}).
 
 \subsection*{11. Random choice of control}
 
-\textbf{What we did.} When several untreated patients had the same values of all the matching variables, one was chosen at random. We repeated the matching of the main analysis with 20 different random seeds and, for good outcome and in-hospital death, report the median and range of the difference across seeds, and the number of seeds in which the 95\% CI excluded zero and the Holm-adjusted $p$-value was below 0.05 (Supplementary Table~\ref{tab:supp_seeds}).
+\textbf{What we did.} When several untreated patients were equally close to a treated patient, one was chosen at random. We repeated the matching of the main analysis with 20 different random seeds and, for good outcome and in-hospital death, report the median and range of the difference across seeds, and the number of seeds in which the 95\% CI excluded zero and the Holm-adjusted $p$-value was below 0.05 (Supplementary Table~\ref{tab:supp_seeds}).
 
 \textbf{In practice.} The same analysis, run again with a different random choice of controls, gives a slightly different answer. This analysis shows how much the results depend on chance alone, and whether the random choice made in the main analysis was typical.
 
-\textbf{What we found.} The estimates for large groups were stable: for example, 8.5 to 9.4 percentage points for early IVT in NIHSS 6--10, and $-$2.0 to $-$0.5 percentage points in NIHSS 1--5. The estimates for small groups varied more: for example, 8.4 to 20.3 percentage points for early MT in NIHSS 11--15, and 4.6 to 24.6 for late/unknown IVT plus late/unknown MT with perfusion imaging in NIHSS 11--15. For good outcome, the 95\% CI excluded zero with all 20 seeds in 23 of 34 groups, and the difference was statistically significant after Holm adjustment with all 20 seeds in 17 groups. Every group that was statistically significant in the main analysis was significant with at least 11 of the 20 seeds. Of the groups that were not significant in the main analysis, early MT in NIHSS 11--15 was significant with 14 of the 20 seeds (median 14.5 percentage points, against 9.8 in the main analysis), late/unknown IVT plus late/unknown MT in NIHSS 11--15 and 21--25 with 5 seeds each, late/unknown MT with perfusion imaging in NIHSS 21--25 with 3, and early IVT in NIHSS 1--5 (fewer good outcomes) with 2. The random choice made in the main analysis was unusual for some groups: the differences with late/unknown MT (8.9 percentage points) and with early IVT plus late/unknown MT (9.4) in NIHSS 16--20 lay just below the range across the 20 seeds (9.1 to 13.1 and 9.6 to 13.4). For in-hospital death, the main estimate lay outside the range across seeds in four groups, three of them in NIHSS 11--15; with 20 seeds, about 1 group in 10 is expected to fall outside the range by chance. The 95\% CI for the excess of deaths with early IVT in NIHSS 1--5 excluded zero with all 20 seeds (0.6 to 0.9 percentage points). Results for small groups should therefore be interpreted with caution; reporting the median across several matchings would give more representative estimates for them.
+\textbf{What we found.} Estimates for large groups were stable: for example, 4.0 to 5.4 percentage points for early IVT in NIHSS 1--5, and 9.5 to 10.4 in NIHSS 6--10. Estimates for small groups varied widely: for example, 13.8 to 28.5 percentage points for late/unknown IVT plus late/unknown MT in NIHSS 11--15, and $-$1.7 to 19.0 for late/unknown IVT plus late/unknown MT with perfusion imaging in NIHSS 16--20. For good outcome, the 95\% CI excluded zero with all 20 seeds in 25 of 34 groups, and the Holm-adjusted $p$-value was below 0.05 with all 20 seeds in 21 groups. The random choice made in the main analysis was unusual in some small groups: early IVT plus late/unknown MT with perfusion imaging in NIHSS 16--20 (8.6 percentage points) lay just below the range across seeds (9.1 to 14.7) and was statistically significant with 12 of the 20 seeds, but not in the main analysis; late/unknown IVT plus late/unknown MT with perfusion imaging was at the top of its range in NIHSS 11--15 (27.7; median 20.0) and near the bottom in NIHSS 16--20 (0.0; median 10.3). For late/unknown IVT in NIHSS 1--5 (4.8 percentage points), the 95\% CI excluded zero with all 20 seeds, but the Holm-adjusted $p$-value was below 0.05 with only 10. For in-hospital death, the 95\% CI excluded zero with all seeds in 18 groups. The small excess of deaths after IVT in NIHSS 1--5 was present with every seed, for early IVT (0.2 to 0.5 percentage points; Holm-adjusted $p < 0.05$ with 2 seeds) and late/unknown IVT (0.6 to 1.5; with no seed). The main estimate for death lay outside the range across seeds in four groups; with 20 seeds, about 1 group in 10 is expected to fall outside the range by chance. Results for small groups should therefore be interpreted with caution.
 
 \subsection*{12. Leaving out a matching variable}
 
-\textbf{What we did.} Age, and then pre-stroke mRS, were removed from the matching variables, and the matching and analyses were repeated. NIHSS band was not removed, because each trial is defined within an NIHSS band; analysis 1 tests the dependence on severity within bands.
+\textbf{What we did.} Age, and then pre-stroke mRS, were removed from the matching variables, and the matching and analyses were repeated. NIHSS band was not removed, because each trial is defined within an NIHSS band.
 
 \textbf{In practice.} Leaving out a measured confounder is a deliberate misspecification. The change in the estimate shows how much each result depends on matching for that variable, and so how much bias an unmeasured confounder of similar strength, acting in the same direction, could cause.
 
-\textbf{What we found.} At least 94.6\% of treated patients were matched in every group without age, and 96.8\% without pre-stroke mRS. Without age, the differences in good outcome were slightly larger (median change 2.0 percentage points; direction unchanged in 32 of 34 groups; 24 groups significant), and the reductions in in-hospital death were slightly larger (median change $-$1.3 percentage points). Without pre-stroke mRS, the differences in good outcome were smaller (median change $-$4.0 percentage points; 10 groups significant, against 22 in the main analysis): for example, early IVT in NIHSS 11--15 fell from 13.5 to 8.7 percentage points, early IVT in NIHSS 21--25 from 8.2 to 3.6, and late/unknown MT in NIHSS 11--15 from 10.6 to 6.5. Pre-stroke mRS is both a strong confounder and part of the definition of a good outcome (no worse than before the stroke), so the good-outcome results depend on matching for it. An unmeasured confounder as strong as pre-stroke disability could change the estimates by several percentage points.
+\textbf{What we found.} 99.7\% to 100\% of treated patients were matched in every group, both without age and without pre-stroke mRS. Without age, the differences in good outcome changed little (median change 0.7 percentage points; direction unchanged in 32 of 34 groups; 23 groups significant), but reductions in in-hospital death were larger (median change $-$1.1 percentage points), mostly in late/unknown MT groups (for example, from 5.9 to 17.3 percentage points fewer deaths with late/unknown MT with perfusion imaging in NIHSS 16--20). Without pre-stroke mRS, the differences in good outcome were smaller (median change $-$5.1 percentage points; 12 groups significant, against 25 in the main analysis): for example, early IVT fell from 14.0 to 7.4 percentage points in NIHSS 11--15, from 14.3 to 8.2 in 16--20 and from 10.2 to 5.4 in 21--25, while in-hospital death changed little (median change $-$0.2). Pre-stroke mRS is both a strong confounder and part of the definition of a good outcome (no worse than before the stroke), so the good-outcome results depend on matching for it. An unmeasured confounder as strong as pre-stroke disability could change the estimates by several percentage points.
 
 \clearpage
 
-{\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{longtable}{p{4.3cm}rlrrrlrr}
-\caption{Variation from the random choice of controls (sensitivity analysis 11): difference (treated minus untreated, percentage points) in good outcome and in-hospital death with the random seed of the main analysis, and the median and range across 20 other random seeds, with the number of seeds (of 20) in which the 95\% CI excluded zero and in which the Holm-adjusted $p$-value was below 0.05.}\label{tab:supp_seeds}\\
-\toprule
-& \multicolumn{4}{c}{Good outcome} & \multicolumn{4}{c}{In-hospital death} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
-Treatment & Main & Median (range) & \makecell{CI\\excludes 0} & \makecell{Holm\\$p<0.05$} & Main & Median (range) & \makecell{CI\\excludes 0} & \makecell{Holm\\$p<0.05$} \\
-\midrule
-\endfirsthead
-\multicolumn{9}{l}{\textit{(continued)}}\\
-\toprule
-& \multicolumn{4}{c}{Good outcome} & \multicolumn{4}{c}{In-hospital death} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
-Treatment & Main & Median (range) & \makecell{CI\\excludes 0} & \makecell{Holm\\$p<0.05$} & Main & Median (range) & \makecell{CI\\excludes 0} & \makecell{Holm\\$p<0.05$} \\
-\midrule
-\endhead
-\midrule
-\multicolumn{9}{r}{\textit{Continued on next page}}\\
-\endfoot
-\bottomrule
-\endlastfoot
-\multicolumn{9}{l}{\textbf{NIHSS 1--5}}\\
-IVT early & $-$1.4 & $-$1.1 ($-$2.0 to $-$0.5) & 14 & 2 & 0.6 & 0.7 (0.6 to 0.9) & 20 & 20 \\
-IVT late/unknown & $-$2.1 & $-$0.8 ($-$2.7 to 0.4) & 0 & 0 & 1.6 & 1.5 (1.1 to 1.7) & 20 & 4 \\
-\addlinespace
-\multicolumn{9}{l}{\textbf{NIHSS 6--10}}\\
-IVT early & 9.2 & 9.0 (8.5 to 9.4) & 20 & 20 & $-$1.4 & $-$1.3 ($-$1.5 to $-$1.1) & 20 & 20 \\
-IVT late/unknown & 10.6 & 11.7 (9.4 to 15.2) & 20 & 20 & $-$0.5 & $-$0.3 ($-$1.1 to 0.7) & 0 & 0 \\
-\addlinespace
-\multicolumn{9}{l}{\textbf{NIHSS 11--15}}\\
-IVT early & 13.5 & 13.1 (12.4 to 13.7) & 20 & 20 & $-$4.1 & $-$3.6 ($-$4.2 to $-$3.0) & 20 & 20 \\
-IVT late/unknown & 12.0 & 13.4 (10.4 to 15.6) & 20 & 20 & $-$7.0 & $-$4.4 ($-$8.4 to $-$2.8) & 19 & 6 \\
-MT early & 9.8 & 14.5 (8.4 to 20.3) & 20 & 14 & 1.8 & 0.0 ($-$3.3 to 4.7) & 0 & 0 \\
-MT late/unknown & 10.6 & 10.9 (7.5 to 13.0) & 20 & 20 & $-$1.6 & $-$3.7 ($-$6.7 to $-$2.3) & 19 & 5 \\
-MT late/unknown (perfusion) & 1.9 & 2.8 (0.2 to 7.0) & 4 & 0 & $-$1.4 & $-$1.5 ($-$5.4 to 1.2) & 1 & 0 \\
-IVT early + MT early & 19.6 & 22.4 (17.6 to 25.1) & 20 & 20 & $-$5.0 & $-$5.8 ($-$7.1 to $-$4.3) & 20 & 19 \\
-IVT early + MT late/unknown & 9.3 & 8.9 (6.4 to 12.2) & 20 & 17 & $-$6.1 & $-$5.2 ($-$7.8 to $-$3.2) & 20 & 17 \\
-IVT early + MT late/unknown (perfusion) & 0.6 & 3.4 ($-$4.5 to 11.2) & 1 & 0 & 1.7 & $-$2.8 ($-$7.3 to 0.6) & 1 & 0 \\
-IVT late/unknown + MT late/unknown & 12.1 & 16.4 (10.3 to 23.3) & 15 & 5 & $-$12.1 & $-$5.6 ($-$10.3 to $-$2.6) & 8 & 0 \\
-IVT late/unknown + MT late/unknown (perfusion) & 24.6 & 16.9 (4.6 to 24.6) & 12 & 0 & $-$1.5 & $-$1.5 ($-$10.8 to 4.6) & 1 & 0 \\
-\addlinespace
-\multicolumn{9}{l}{\textbf{NIHSS 16--20}}\\
-IVT early & 11.9 & 12.3 (11.5 to 12.9) & 20 & 20 & $-$5.2 & $-$5.4 ($-$6.6 to $-$4.8) & 20 & 20 \\
-IVT late/unknown & 8.6 & 9.0 (6.1 to 11.9) & 20 & 11 & $-$7.8 & $-$5.7 ($-$11.1 to $-$3.0) & 9 & 1 \\
-MT early & 12.1 & 14.9 (11.6 to 20.2) & 20 & 20 & $-$5.6 & $-$8.3 ($-$12.6 to $-$4.0) & 18 & 10 \\
-MT late/unknown & 8.9 & 10.8 (9.1 to 13.1) & 20 & 20 & $-$6.8 & $-$7.1 ($-$9.0 to $-$4.3) & 20 & 18 \\
-MT late/unknown (perfusion) & 12.5 & 11.1 (8.4 to 13.8) & 20 & 20 & $-$7.6 & $-$6.4 ($-$11.1 to $-$3.7) & 16 & 5 \\
-IVT early + MT early & 21.6 & 22.1 (19.4 to 23.3) & 20 & 20 & $-$9.6 & $-$9.1 ($-$10.9 to $-$7.8) & 20 & 20 \\
-IVT early + MT late/unknown & 9.4 & 11.9 (9.6 to 13.4) & 20 & 20 & $-$8.0 & $-$7.5 ($-$8.9 to $-$5.2) & 20 & 20 \\
-IVT early + MT late/unknown (perfusion) & 12.7 & 13.1 (10.0 to 17.9) & 20 & 15 & $-$6.1 & $-$8.3 ($-$11.4 to $-$4.8) & 17 & 2 \\
-IVT late/unknown + MT late/unknown & 20.4 & 24.1 (18.2 to 30.7) & 20 & 20 & $-$10.9 & $-$10.9 ($-$19.7 to $-$5.8) & 18 & 6 \\
-IVT late/unknown + MT late/unknown (perfusion) & 10.3 & 8.6 ($-$3.4 to 15.5) & 3 & 0 & $-$5.2 & $-$6.9 ($-$17.2 to 1.7) & 3 & 0 \\
-\addlinespace
-\multicolumn{9}{l}{\textbf{NIHSS 21--25}}\\
-IVT early & 8.2 & 9.0 (8.0 to 9.7) & 20 & 20 & $-$8.8 & $-$9.7 ($-$11.4 to $-$8.5) & 20 & 20 \\
-IVT late/unknown & 13.9 & 13.7 (9.7 to 18.1) & 20 & 17 & $-$10.6 & $-$7.6 ($-$12.5 to 0.5) & 7 & 0 \\
-MT early & 13.8 & 14.4 (12.8 to 16.6) & 20 & 20 & $-$15.6 & $-$16.1 ($-$22.8 to $-$13.1) & 20 & 20 \\
-MT late/unknown & 6.6 & 8.2 (6.1 to 10.5) & 20 & 20 & $-$11.6 & $-$11.6 ($-$14.6 to $-$7.9) & 20 & 20 \\
-MT late/unknown (perfusion) & 5.7 & 4.9 (0.8 to 9.1) & 6 & 3 & $-$18.6 & $-$16.7 ($-$22.3 to $-$10.6) & 20 & 18 \\
-IVT early + MT early & 17.3 & 18.8 (16.7 to 19.9) & 20 & 20 & $-$21.0 & $-$20.3 ($-$22.8 to $-$16.9) & 20 & 20 \\
-IVT early + MT late/unknown & 9.1 & 9.0 (5.6 to 11.4) & 20 & 19 & $-$17.5 & $-$17.8 ($-$20.6 to $-$14.6) & 20 & 20 \\
-IVT early + MT late/unknown (perfusion) & 6.7 & 5.8 (0.8 to 10.0) & 1 & 0 & $-$18.3 & $-$22.5 ($-$30.0 to $-$15.0) & 20 & 17 \\
-IVT late/unknown + MT late/unknown & 17.1 & 14.6 (6.1 to 19.5) & 16 & 5 & $-$13.4 & $-$14.6 ($-$26.8 to $-$7.3) & 12 & 3 \\
-IVT late/unknown + MT late/unknown (perfusion) & $-$2.0 & 2.0 ($-$3.9 to 7.8) & 0 & 0 & $-$15.7 & $-$18.6 ($-$39.2 to $-$9.8) & 13 & 3 \\
-\end{longtable}
-\vspace{-0.5\baselineskip}
-\noindent{\scriptsize Main: random seed used in the main analysis. A negative difference for in-hospital death means fewer deaths in treated patients. (perfusion), late/unknown treatment with perfusion imaging. Trial groups with no treated patients (IVT late/unknown (perfusion) in every NIHSS band) are not shown.}
-}
+\input{chapters/tables/supp_seeds}
 
 \clearpage
-\begin{landscape}
-{\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{p{4.9cm}rrrrrrrrrrrrrr}
-\caption{Difference in good outcome at discharge (treated minus untreated, percentage points) in each trial group, in the main analysis and in each sensitivity analysis that changes the matching, cohort or outcome definition. The number of the sensitivity analysis is given in brackets. Bold: Holm-adjusted $p < 0.05$ within that analysis.}\label{tab:supp_sens_all_good}\\
-\toprule
-Treatment & Main & \makecell{Exact\\NIHSS\\(1)} & \makecell{More\\covariates\\(2)} & \makecell{Known\\onset\\(3)} & \makecell{LVO,\\MT groups\\(4)} & \makecell{Landmark\\1 day\\(5)} & \makecell{Cut-off\\240 min\\(8)} & \makecell{Cut-off\\300 min\\(8)} & \makecell{Teams\\$\ge$10 MT\\(9)} & \makecell{mRS 0--2\\only\\(10)} & \makecell{mRS 0--1\\or no worse\\(10)} & \makecell{mRS 0--3\\or no worse\\(10)} & \makecell{Without\\age\\(12)} & \makecell{Without\\pre-stroke\\mRS (12)} \\
-\midrule
-\endfirsthead
-\multicolumn{15}{l}{\textit{(continued)}}\\
-\toprule
-Treatment & Main & \makecell{Exact\\NIHSS\\(1)} & \makecell{More\\covariates\\(2)} & \makecell{Known\\onset\\(3)} & \makecell{LVO,\\MT groups\\(4)} & \makecell{Landmark\\1 day\\(5)} & \makecell{Cut-off\\240 min\\(8)} & \makecell{Cut-off\\300 min\\(8)} & \makecell{Teams\\$\ge$10 MT\\(9)} & \makecell{mRS 0--2\\only\\(10)} & \makecell{mRS 0--1\\or no worse\\(10)} & \makecell{mRS 0--3\\or no worse\\(10)} & \makecell{Without\\age\\(12)} & \makecell{Without\\pre-stroke\\mRS (12)} \\
-\midrule
-\endhead
-\midrule
-\multicolumn{15}{r}{\textit{Continued on next page}}\\
-\endfoot
-\bottomrule
-\endlastfoot
-\multicolumn{15}{l}{\textbf{NIHSS 1--5}}\\
-IVT early & $-$1.4 & \textbf{4.6} & $-$1.2 & $-$1.4 & -- & $-$0.8 & $-$0.7 & \textbf{$-$1.5} & $-$0.8 & $-$1.2 & $-$1.4 & $-$0.7 & $-$0.1 & $-$1.1 \\
-IVT late/unknown & $-$2.1 & 4.0 & $-$2.8 & $-$3.2 & -- & $-$1.4 & 0.1 & 0.9 & $-$0.2 & $-$1.9 & $-$1.2 & $-$2.0 & 0.5 & $-$2.0 \\
-\addlinespace
-\multicolumn{15}{l}{\textbf{NIHSS 6--10}}\\
-IVT early & \textbf{9.2} & \textbf{9.2} & \textbf{8.3} & \textbf{9.1} & -- & \textbf{9.5} & \textbf{9.2} & \textbf{8.9} & \textbf{8.4} & \textbf{8.7} & \textbf{8.7} & \textbf{7.0} & \textbf{9.1} & \textbf{8.0} \\
-IVT late/unknown & \textbf{10.6} & \textbf{12.9} & \textbf{10.5} & \textbf{6.1} & -- & \textbf{10.7} & \textbf{11.3} & \textbf{11.5} & \textbf{11.7} & \textbf{11.4} & \textbf{9.5} & \textbf{7.4} & \textbf{12.0} & \textbf{10.6} \\
-\addlinespace
-\multicolumn{15}{l}{\textbf{NIHSS 11--15}}\\
-IVT early & \textbf{13.5} & \textbf{12.5} & \textbf{13.0} & \textbf{12.7} & -- & \textbf{13.8} & \textbf{13.0} & \textbf{13.0} & \textbf{13.2} & \textbf{12.2} & \textbf{9.7} & \textbf{13.3} & \textbf{12.6} & \textbf{8.7} \\
-IVT late/unknown & \textbf{12.0} & \textbf{15.0} & \textbf{12.9} & \textbf{10.8} & -- & \textbf{12.0} & \textbf{14.3} & \textbf{15.1} & \textbf{15.7} & \textbf{10.7} & \textbf{9.8} & \textbf{12.9} & \textbf{14.0} & \textbf{9.0} \\
-MT early & 9.8 & \textbf{19.0} & 8.6 & \textbf{12.3} & 6.2 & 10.3 & \textbf{20.0} & \textbf{15.1} & \textbf{14.5} & 10.5 & 4.0 & 7.6 & \textbf{18.9} & 10.0 \\
-MT late/unknown & \textbf{10.6} & \textbf{10.2} & \textbf{9.2} & 5.7 & \textbf{19.5} & \textbf{10.7} & \textbf{11.9} & \textbf{8.0} & \textbf{9.9} & \textbf{11.0} & 4.7 & \textbf{8.3} & \textbf{15.1} & 6.5 \\
-MT late/unknown (perfusion) & 1.9 & 7.6 & 1.2 & $-$5.5 & 16.7 & 1.9 & 5.0 & 1.5 & 3.1 & 2.1 & $-$2.6 & $-$2.6 & 6.5 & $-$7.7 \\
-IVT early + MT early & \textbf{19.6} & \textbf{25.2} & \textbf{22.3} & \textbf{21.7} & 35.6 & \textbf{19.8} & \textbf{26.2} & \textbf{17.4} & \textbf{22.7} & \textbf{19.1} & \textbf{13.9} & \textbf{19.6} & \textbf{22.0} & \textbf{15.1} \\
-IVT early + MT late/unknown & \textbf{9.3} & \textbf{10.4} & \textbf{8.7} & \textbf{9.1} & \textbf{28.2} & \textbf{9.8} & \textbf{9.9} & \textbf{9.6} & \textbf{11.5} & \textbf{9.6} & 0.7 & \textbf{12.3} & \textbf{11.0} & 2.6 \\
-IVT early + MT late/unknown (perfusion) & 0.6 & 5.5 & 5.4 & 5.0 & 40.0 & 1.1 & 12.6 & 3.7 & 2.2 & 1.1 & 2.8 & $-$3.9 & 12.3 & 0.0 \\
-IVT late/unknown + MT late/unknown & 12.1 & \textbf{20.7} & 13.3 & 7.4 & \textbf{27.3} & 12.1 & 9.2 & 12.8 & 13.8 & 12.1 & 7.8 & 11.2 & 19.0 & 15.5 \\
-IVT late/unknown + MT late/unknown (perfusion) & 24.6 & 18.8 & 11.1 & 22.9 & 36.4 & 25.0 & 19.5 & 17.9 & 23.1 & 26.2 & \textbf{29.2} & 15.4 & \textbf{30.8} & 21.5 \\
-\addlinespace
-\multicolumn{15}{l}{\textbf{NIHSS 16--20}}\\
-IVT early & \textbf{11.9} & \textbf{13.3} & \textbf{11.5} & \textbf{12.9} & -- & \textbf{11.9} & \textbf{13.3} & \textbf{11.6} & \textbf{12.2} & \textbf{10.0} & \textbf{8.9} & \textbf{15.2} & \textbf{12.2} & \textbf{8.5} \\
-IVT late/unknown & \textbf{8.6} & \textbf{11.0} & 8.2 & 4.4 & -- & \textbf{8.7} & \textbf{7.6} & 7.5 & 6.3 & \textbf{8.6} & 3.8 & \textbf{14.9} & \textbf{9.3} & 1.8 \\
-MT early & \textbf{12.1} & \textbf{11.3} & \textbf{12.7} & \textbf{13.9} & \textbf{23.3} & \textbf{12.2} & \textbf{19.1} & \textbf{13.9} & \textbf{19.2} & \textbf{12.6} & 7.8 & \textbf{16.7} & \textbf{18.5} & 9.4 \\
-MT late/unknown & \textbf{8.9} & \textbf{11.2} & \textbf{9.5} & \textbf{9.7} & \textbf{19.5} & \textbf{8.7} & \textbf{12.5} & \textbf{10.4} & \textbf{10.3} & \textbf{8.9} & 3.0 & \textbf{13.5} & \textbf{13.4} & 5.3 \\
-MT late/unknown (perfusion) & \textbf{12.5} & \textbf{9.5} & \textbf{9.7} & 7.0 & 16.0 & \textbf{13.1} & \textbf{12.1} & \textbf{11.9} & \textbf{10.9} & \textbf{11.5} & \textbf{8.2} & \textbf{16.0} & \textbf{14.4} & 6.3 \\
-IVT early + MT early & \textbf{21.6} & \textbf{21.1} & \textbf{21.2} & \textbf{21.8} & \textbf{27.6} & \textbf{21.5} & \textbf{23.1} & \textbf{20.6} & \textbf{20.3} & \textbf{21.4} & \textbf{11.5} & \textbf{28.4} & \textbf{24.2} & \textbf{17.5} \\
-IVT early + MT late/unknown & \textbf{9.4} & \textbf{12.9} & \textbf{10.1} & \textbf{11.5} & \textbf{27.0} & \textbf{9.2} & \textbf{12.5} & \textbf{10.2} & \textbf{9.9} & \textbf{8.9} & 4.1 & \textbf{14.3} & \textbf{12.0} & 1.8 \\
-IVT early + MT late/unknown (perfusion) & \textbf{12.7} & \textbf{13.9} & \textbf{16.3} & 9.2 & 12.5 & \textbf{12.7} & \textbf{13.2} & \textbf{14.2} & \textbf{14.0} & \textbf{11.8} & 7.0 & 11.8 & \textbf{13.8} & 8.6 \\
-IVT late/unknown + MT late/unknown & \textbf{20.4} & \textbf{28.7} & \textbf{19.9} & \textbf{24.3} & \textbf{36.6} & \textbf{22.4} & \textbf{21.8} & \textbf{27.3} & \textbf{22.6} & \textbf{19.0} & 5.1 & \textbf{22.6} & \textbf{23.4} & \textbf{20.4} \\
-IVT late/unknown + MT late/unknown (perfusion) & 10.3 & 12.1 & 3.6 & 5.9 & 15.4 & 10.3 & 11.5 & 13.0 & 6.9 & 12.1 & 6.9 & 22.4 & 3.4 & 3.4 \\
-\addlinespace
-\multicolumn{15}{l}{\textbf{NIHSS 21--25}}\\
-IVT early & \textbf{8.2} & \textbf{8.4} & \textbf{7.8} & \textbf{9.2} & -- & \textbf{8.4} & \textbf{8.1} & \textbf{8.5} & \textbf{9.1} & \textbf{7.2} & \textbf{5.4} & \textbf{12.4} & \textbf{9.3} & \textbf{3.6} \\
-IVT late/unknown & \textbf{13.9} & 10.4 & \textbf{12.2} & 12.0 & -- & \textbf{13.7} & \textbf{11.2} & \textbf{14.4} & \textbf{13.0} & 8.8 & 9.7 & \textbf{19.4} & \textbf{15.0} & 7.8 \\
-MT early & \textbf{13.8} & \textbf{12.6} & \textbf{18.0} & \textbf{13.1} & 10.0 & \textbf{13.2} & \textbf{11.1} & \textbf{13.3} & \textbf{16.6} & \textbf{12.8} & 6.6 & \textbf{21.6} & \textbf{18.2} & 10.1 \\
-MT late/unknown & \textbf{6.6} & \textbf{8.3} & \textbf{8.7} & \textbf{7.7} & \textbf{13.0} & \textbf{6.6} & \textbf{9.4} & \textbf{8.4} & \textbf{7.4} & \textbf{6.1} & 3.2 & \textbf{13.2} & \textbf{10.9} & 2.6 \\
-MT late/unknown (perfusion) & 5.7 & 6.7 & 5.7 & 4.9 & 25.9 & 5.7 & 5.1 & 6.8 & 3.8 & 5.3 & $-$1.1 & \textbf{17.8} & 3.7 & 0.4 \\
-IVT early + MT early & \textbf{17.3} & \textbf{19.9} & \textbf{16.4} & \textbf{17.7} & 8.8 & \textbf{17.7} & \textbf{21.6} & \textbf{15.9} & \textbf{17.7} & \textbf{17.2} & \textbf{9.6} & \textbf{31.3} & \textbf{18.3} & \textbf{14.5} \\
-IVT early + MT late/unknown & \textbf{9.1} & \textbf{11.0} & \textbf{13.3} & \textbf{10.3} & 1.9 & \textbf{9.6} & \textbf{12.0} & \textbf{9.4} & \textbf{11.2} & \textbf{9.3} & 3.1 & \textbf{18.6} & \textbf{8.9} & 2.2 \\
-IVT early + MT late/unknown (perfusion) & 6.7 & 7.8 & 7.9 & 7.5 & $-$14.3 & 6.7 & 10.4 & $-$4.5 & 5.8 & 5.0 & 3.3 & 16.7 & 7.4 & 5.0 \\
-IVT late/unknown + MT late/unknown & 17.1 & \textbf{18.3} & \textbf{19.2} & 14.1 & 7.7 & 17.1 & \textbf{15.7} & \textbf{18.6} & 13.4 & 17.1 & 7.3 & \textbf{24.4} & 10.8 & 7.3 \\
-IVT late/unknown + MT late/unknown (perfusion) & $-$2.0 & 4.3 & 4.0 & $-$2.5 & 0.0 & $-$2.0 & 1.7 & 2.4 & 3.9 & 2.0 & $-$3.9 & 3.9 & 3.9 & $-$5.9 \\
-\end{longtable}
-\vspace{-0.5\baselineskip}
-\noindent{\scriptsize --, not analysed (the LVO analysis includes only trial groups with MT). Analyses 1 to 4, 8, 9 and 12 repeat the matching; analyses 5 and 10 use the matched pairs of the main analysis. Reusing controls (analysis 7) changed the results little and is not shown. Good outcome: discharge mRS 0--2 or no worse than before the stroke, except in analysis 10. (perfusion), late/unknown treatment with perfusion imaging. Trial groups with no treated patients (IVT late/unknown (perfusion) in every NIHSS band) are not shown.}
-}
-\end{landscape}
+\input{chapters/tables/supp_sens_all_good}
 
 \clearpage
-\begin{landscape}
-{\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{p{4.9cm}rrrrrrrrrrr}
-\caption{Difference in in-hospital death (treated minus untreated, percentage points) in each trial group, in the main analysis and in each sensitivity analysis that changes the matching or cohort. Negative values mean fewer deaths in treated patients. The number of the sensitivity analysis is given in brackets. Bold: Holm-adjusted $p < 0.05$ within that analysis.}\label{tab:supp_sens_all_death}\\
-\toprule
-Treatment & Main & \makecell{Exact\\NIHSS\\(1)} & \makecell{More\\covariates\\(2)} & \makecell{Known\\onset\\(3)} & \makecell{LVO,\\MT groups\\(4)} & \makecell{Landmark\\1 day\\(5)} & \makecell{Cut-off\\240 min\\(8)} & \makecell{Cut-off\\300 min\\(8)} & \makecell{Teams\\$\ge$10 MT\\(9)} & \makecell{Without\\age\\(12)} & \makecell{Without\\pre-stroke\\mRS (12)} \\
-\midrule
-\endfirsthead
-\multicolumn{12}{l}{\textit{(continued)}}\\
-\toprule
-Treatment & Main & \makecell{Exact\\NIHSS\\(1)} & \makecell{More\\covariates\\(2)} & \makecell{Known\\onset\\(3)} & \makecell{LVO,\\MT groups\\(4)} & \makecell{Landmark\\1 day\\(5)} & \makecell{Cut-off\\240 min\\(8)} & \makecell{Cut-off\\300 min\\(8)} & \makecell{Teams\\$\ge$10 MT\\(9)} & \makecell{Without\\age\\(12)} & \makecell{Without\\pre-stroke\\mRS (12)} \\
-\midrule
-\endhead
-\midrule
-\multicolumn{12}{r}{\textit{Continued on next page}}\\
-\endfoot
-\bottomrule
-\endlastfoot
-\multicolumn{12}{l}{\textbf{NIHSS 1--5}}\\
-IVT early & \textbf{0.6} & 0.2 & \textbf{0.6} & \textbf{0.6} & -- & 0.5 & \textbf{0.6} & \textbf{0.9} & \textbf{0.8} & 0.4 & 0.5 \\
-IVT late/unknown & \textbf{1.6} & 1.0 & \textbf{1.9} & \textbf{2.1} & -- & 1.5 & \textbf{1.2} & 1.4 & \textbf{1.8} & 1.0 & 1.1 \\
-\addlinespace
-\multicolumn{12}{l}{\textbf{NIHSS 6--10}}\\
-IVT early & \textbf{$-$1.4} & \textbf{$-$1.3} & \textbf{$-$1.2} & \textbf{$-$1.0} & -- & \textbf{$-$1.5} & \textbf{$-$1.3} & \textbf{$-$0.9} & \textbf{$-$1.2} & \textbf{$-$1.5} & \textbf{$-$1.8} \\
-IVT late/unknown & $-$0.5 & 0.3 & 1.0 & $-$0.2 & -- & $-$0.6 & 0.4 & 1.3 & 1.5 & $-$1.2 & $-$0.9 \\
-\addlinespace
-\multicolumn{12}{l}{\textbf{NIHSS 11--15}}\\
-IVT early & \textbf{$-$4.1} & \textbf{$-$2.7} & \textbf{$-$3.5} & \textbf{$-$3.5} & -- & \textbf{$-$4.3} & \textbf{$-$4.0} & \textbf{$-$3.6} & \textbf{$-$3.0} & \textbf{$-$3.4} & \textbf{$-$3.5} \\
-IVT late/unknown & \textbf{$-$7.0} & $-$3.5 & $-$4.7 & $-$3.0 & -- & \textbf{$-$7.7} & $-$2.0 & $-$5.1 & $-$4.5 & $-$4.7 & \textbf{$-$5.4} \\
-MT early & 1.8 & $-$4.8 & 2.4 & 0.7 & $-$12.5 & 1.8 & $-$2.0 & $-$0.3 & 0.4 & $-$6.0 & $-$3.9 \\
-MT late/unknown & $-$1.6 & $-$3.8 & $-$4.0 & $-$2.1 & $-$3.5 & $-$1.5 & \textbf{$-$5.8} & $-$3.0 & $-$2.6 & \textbf{$-$5.8} & \textbf{$-$5.3} \\
-MT late/unknown (perfusion) & $-$1.4 & $-$1.9 & $-$0.7 & $-$0.6 & $-$10.4 & $-$1.4 & 0.0 & 0.5 & $-$1.9 & $-$5.6 & $-$3.5 \\
-IVT early + MT early & \textbf{$-$5.0} & \textbf{$-$5.5} & \textbf{$-$5.1} & \textbf{$-$5.3} & $-$4.4 & \textbf{$-$4.7} & \textbf{$-$6.3} & \textbf{$-$4.5} & \textbf{$-$7.2} & \textbf{$-$5.5} & \textbf{$-$7.1} \\
-IVT early + MT late/unknown & \textbf{$-$6.1} & $-$3.3 & $-$3.3 & \textbf{$-$4.5} & $-$11.5 & \textbf{$-$6.3} & \textbf{$-$5.5} & \textbf{$-$6.2} & \textbf{$-$6.7} & \textbf{$-$6.2} & \textbf{$-$5.5} \\
-IVT early + MT late/unknown (perfusion) & 1.7 & $-$4.8 & $-$0.6 & $-$1.1 & $-$10.0 & 1.7 & $-$2.6 & $-$2.4 & $-$3.4 & $-$3.9 & $-$5.6 \\
-IVT late/unknown + MT late/unknown & $-$12.1 & $-$5.2 & $-$5.3 & 0.0 & $-$12.7 & $-$12.1 & \textbf{$-$9.2} & $-$5.8 & $-$2.6 & $-$11.2 & $-$3.4 \\
-IVT late/unknown + MT late/unknown (perfusion) & $-$1.5 & $-$4.7 & $-$6.3 & $-$4.2 & $-$9.1 & $-$1.6 & $-$2.4 & $-$5.4 & $-$3.1 & $-$16.9 & $-$12.3 \\
-\addlinespace
-\multicolumn{12}{l}{\textbf{NIHSS 16--20}}\\
-IVT early & \textbf{$-$5.2} & \textbf{$-$6.5} & \textbf{$-$5.0} & \textbf{$-$5.5} & -- & \textbf{$-$5.3} & \textbf{$-$6.5} & \textbf{$-$5.2} & \textbf{$-$6.6} & \textbf{$-$6.3} & \textbf{$-$6.9} \\
-IVT late/unknown & $-$7.8 & $-$6.7 & $-$5.3 & $-$2.4 & -- & $-$8.2 & $-$6.1 & $-$4.9 & $-$3.0 & $-$6.3 & $-$6.1 \\
-MT early & $-$5.6 & $-$8.0 & $-$8.4 & \textbf{$-$10.6} & $-$8.3 & $-$5.6 & $-$7.9 & $-$7.1 & $-$8.3 & $-$7.8 & \textbf{$-$13.4} \\
-MT late/unknown & \textbf{$-$6.8} & \textbf{$-$7.0} & \textbf{$-$6.8} & \textbf{$-$7.8} & \textbf{$-$14.3} & \textbf{$-$6.6} & \textbf{$-$10.2} & \textbf{$-$6.3} & \textbf{$-$6.0} & \textbf{$-$11.1} & \textbf{$-$7.8} \\
-MT late/unknown (perfusion) & \textbf{$-$7.6} & $-$4.8 & $-$4.5 & $-$4.0 & $-$26.0 & \textbf{$-$8.1} & $-$6.4 & $-$6.2 & $-$4.5 & \textbf{$-$8.3} & $-$4.5 \\
-IVT early + MT early & \textbf{$-$9.6} & \textbf{$-$10.1} & \textbf{$-$7.7} & \textbf{$-$8.5} & $-$20.7 & \textbf{$-$9.0} & \textbf{$-$9.9} & \textbf{$-$7.3} & \textbf{$-$7.3} & \textbf{$-$14.6} & \textbf{$-$13.8} \\
-IVT early + MT late/unknown & \textbf{$-$8.0} & \textbf{$-$9.9} & \textbf{$-$7.1} & \textbf{$-$9.2} & $-$18.0 & \textbf{$-$8.0} & \textbf{$-$7.3} & \textbf{$-$9.3} & \textbf{$-$6.4} & \textbf{$-$8.2} & \textbf{$-$8.1} \\
-IVT early + MT late/unknown (perfusion) & $-$6.1 & $-$11.1 & $-$9.9 & $-$9.2 & $-$31.2 & $-$6.1 & $-$6.4 & $-$12.1 & \textbf{$-$12.2} & $-$10.3 & $-$8.2 \\
-IVT late/unknown + MT late/unknown & $-$10.9 & $-$13.2 & $-$13.2 & $-$16.2 & $-$14.1 & $-$11.9 & $-$8.3 & $-$12.4 & $-$9.5 & $-$12.4 & \textbf{$-$18.2} \\
-IVT late/unknown + MT late/unknown (perfusion) & $-$5.2 & $-$12.1 & $-$9.1 & $-$8.8 & $-$15.4 & $-$5.2 & $-$2.6 & $-$9.3 & $-$5.2 & $-$3.4 & $-$13.8 \\
-\addlinespace
-\multicolumn{12}{l}{\textbf{NIHSS 21--25}}\\
-IVT early & \textbf{$-$8.8} & \textbf{$-$9.5} & \textbf{$-$11.1} & \textbf{$-$10.8} & -- & \textbf{$-$9.4} & \textbf{$-$8.5} & \textbf{$-$10.2} & \textbf{$-$11.3} & \textbf{$-$11.9} & \textbf{$-$10.3} \\
-IVT late/unknown & $-$10.6 & $-$7.5 & $-$12.7 & $-$5.7 & -- & $-$9.5 & $-$6.9 & $-$5.2 & $-$9.7 & $-$11.8 & $-$8.3 \\
-MT early & \textbf{$-$15.6} & \textbf{$-$20.0} & \textbf{$-$18.0} & \textbf{$-$19.7} & $-$36.7 & \textbf{$-$15.1} & $-$11.5 & \textbf{$-$16.1} & \textbf{$-$17.5} & \textbf{$-$19.4} & \textbf{$-$15.1} \\
-MT late/unknown & \textbf{$-$11.6} & \textbf{$-$12.2} & \textbf{$-$15.2} & \textbf{$-$13.0} & \textbf{$-$30.2} & \textbf{$-$11.2} & \textbf{$-$10.7} & \textbf{$-$10.3} & \textbf{$-$15.2} & \textbf{$-$18.0} & \textbf{$-$12.2} \\
-MT late/unknown (perfusion) & \textbf{$-$18.6} & \textbf{$-$23.8} & \textbf{$-$17.8} & \textbf{$-$19.5} & $-$33.3 & \textbf{$-$18.6} & \textbf{$-$16.0} & \textbf{$-$17.7} & \textbf{$-$18.6} & \textbf{$-$19.1} & \textbf{$-$16.5} \\
-IVT early + MT early & \textbf{$-$21.0} & \textbf{$-$22.2} & \textbf{$-$23.6} & \textbf{$-$21.1} & $-$20.6 & \textbf{$-$21.3} & \textbf{$-$22.7} & \textbf{$-$17.0} & \textbf{$-$18.2} & \textbf{$-$24.7} & \textbf{$-$19.7} \\
-IVT early + MT late/unknown & \textbf{$-$17.5} & \textbf{$-$17.1} & \textbf{$-$26.3} & \textbf{$-$19.4} & $-$24.5 & \textbf{$-$17.7} & \textbf{$-$17.9} & \textbf{$-$21.0} & \textbf{$-$18.2} & \textbf{$-$17.7} & \textbf{$-$18.2} \\
-IVT early + MT late/unknown (perfusion) & \textbf{$-$18.3} & $-$20.4 & $-$18.8 & \textbf{$-$20.0} & 0.0 & \textbf{$-$18.3} & \textbf{$-$28.4} & $-$13.5 & \textbf{$-$20.8} & \textbf{$-$29.8} & \textbf{$-$21.5} \\
-IVT late/unknown + MT late/unknown & $-$13.4 & $-$15.9 & \textbf{$-$24.4} & $-$20.3 & $-$33.3 & $-$13.4 & $-$13.0 & \textbf{$-$28.6} & $-$18.3 & $-$21.7 & $-$9.8 \\
-IVT late/unknown + MT late/unknown (perfusion) & $-$15.7 & $-$14.9 & $-$24.0 & $-$22.5 & $-$28.6 & $-$16.0 & $-$15.5 & $-$23.8 & $-$15.7 & \textbf{$-$37.3} & $-$23.5 \\
-\end{longtable}
-\vspace{-0.5\baselineskip}
-\noindent{\scriptsize --, not analysed (the LVO analysis includes only trial groups with MT). Analyses 1 to 4, 8, 9 and 12 repeat the matching; analysis 5 uses the matched pairs of the main analysis. Reusing controls (analysis 7) changed the results little and is not shown. (perfusion), late/unknown treatment with perfusion imaging. Trial groups with no treated patients (IVT late/unknown (perfusion) in every NIHSS band) are not shown.}
-}
-\end{landscape}
+\input{chapters/tables/supp_sens_all_death}
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_sensitivity_outcome_target_chart_further.png}
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_similarity_sensitivity_outcome_target_chart_further.png}
 \caption{Difference in good outcome at discharge (treated minus untreated, percentage points) with 95\% CI in each trial group, in the primary analysis and in the further sensitivity analyses: each control used only once and without limit (analysis 7), early/late cut-off of 240 and 300 minutes (analysis 8), stroke teams that gave at least 10 thrombectomies (analysis 9), and matching without age and without pre-stroke mRS (analysis 12). Filled markers show a Holm-adjusted $p < 0.05$ within that analysis.}
 \label{fig:supp_sens_good_further}
 \alttext{Dot plot with a vertical list of trial groups. For each group, the difference in good outcome between treated and matched untreated patients, with its 95\% confidence interval, is shown for the primary analysis and for eight further sensitivity analyses side by side, with a vertical line at zero. The estimates mostly overlap. Matching without pre-stroke mRS gives smaller differences in several groups, and estimates for small late and combined groups vary most.}
@@ -1094,7 +334,7 @@ IVT late/unknown + MT late/unknown (perfusion) & $-$15.7 & $-$14.9 & $-$24.0 & $
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_sensitivity_death_chart_further.png}
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_similarity_sensitivity_death_chart_further.png}
 \caption{Difference in in-hospital death (treated minus untreated, percentage points) with 95\% CI in each trial group, in the primary analysis and in the further sensitivity analyses: each control used only once and without limit (analysis 7), early/late cut-off of 240 and 300 minutes (analysis 8), stroke teams that gave at least 10 thrombectomies (analysis 9), and matching without age and without pre-stroke mRS (analysis 12). Negative values mean fewer deaths in treated patients. Filled markers show a Holm-adjusted $p < 0.05$ within that analysis.}
 \label{fig:supp_sens_death_further}
 \alttext{Dot plot with a vertical list of trial groups. For each group, the difference in in-hospital death between treated and matched untreated patients, with its 95\% confidence interval, is shown for the primary analysis and for eight further sensitivity analyses side by side, with a vertical line at zero. The estimates mostly overlap, with wider variation in small late and combined groups.}
@@ -1102,7 +342,7 @@ IVT late/unknown + MT late/unknown (perfusion) & $-$15.7 & $-$14.9 & $-$24.0 & $
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_sensitivity_outcome_definitions_chart.png}
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_similarity_sensitivity_outcome_definitions_chart.png}
 \caption{Difference in good outcome at discharge (treated minus untreated, percentage points) with 95\% CI in each trial group, with the primary definition (discharge mRS 0--2 or no worse than before the stroke) and three alternative definitions (analysis 10): mRS 0--2 only; mRS 0--1 or no worse than before the stroke; and mRS 0--3 or no worse than before the stroke. All use the matched pairs of the main analysis. Filled markers show a Holm-adjusted $p < 0.05$ within that analysis.}
 \label{fig:supp_sens_outcome_definitions}
 \alttext{Dot plot with a vertical list of trial groups. For each group, the difference in good outcome between treated and matched untreated patients, with its 95\% confidence interval, is shown for four definitions of good outcome side by side, with a vertical line at zero. The stricter definition gives smaller differences in most groups and the looser definition larger differences in severe stroke.}
@@ -1116,76 +356,27 @@ IVT late/unknown + MT late/unknown (perfusion) & $-$15.7 & $-$14.9 & $-$24.0 & $
 
 \textbf{In practice.} Registry data cannot capture everything that influences both treatment decisions and outcomes, such as a clinician's judgement that a patient is too frail to benefit or is approaching the end of life. The E-value asks how strong such a hidden factor would have to be to account for the whole of the observed difference. For example, an E-value of 2 means that the hidden factor would have to make untreated patients about twice as likely to have the outcome, and be about twice as common in untreated patients, after accounting for the matching variables. The larger the E-value, the harder the result is to explain away. There is no fixed threshold: whether a given E-value is reassuring depends on how strong plausible unmeasured confounders are likely to be.
 
-\textbf{What we found.} E-values were largest for early IVT plus early MT: 2.35 to 3.66 for good outcome and 3.39 to 4.07 for in-hospital death (Supplementary Table~\ref{tab:supp_evalues}). Confounding this strong is unlikely, so these associations are hard to explain away. E-values for good outcome with early IVT were 1.62 to 2.63 in NIHSS 6--25. E-values for in-hospital death with early IVT were lower, about 1.8 to 2.1. A factor such as a decision that a patient was not for active treatment could plausibly be associated with both no reperfusion treatment and death this strongly, so the lower mortality with early IVT alone should be interpreted with caution. For early IVT in NIHSS 1--5, the risk ratio for good outcome was slightly below 1 (0.98) and its E-value only 1.15, so this small difference could be explained by weak confounding; matching on exact NIHSS (analysis 1) reversed its direction. The E-value for the excess of in-hospital deaths with early IVT in NIHSS 1--5 was 2.18.
+\textbf{What we found.} For good outcome, among groups of more than 150 pairs with a statistically significant difference, E-values ranged from 1.32 (confidence limit 1.27) with early IVT in NIHSS 1--5 to 4.57 (3.49) with early IVT plus early MT in NIHSS 21--25 (Supplementary Table~\ref{tab:supp_evalues}). They were 1.64 to 3.01 (confidence limits 1.58 to 2.74) with early IVT in NIHSS 6--25, and 2.35, 3.83 and 4.57 with early IVT plus early MT in NIHSS 11--15, 16--20 and 21--25. Confounding as strong as this last range is unlikely, so these associations are hard to explain away. The association of early IVT with good outcome in mild stroke, although consistent across sensitivity analyses, could be explained by much weaker confounding. For in-hospital death, E-values with early IVT alone in NIHSS 6--25 were 2.04 to 2.14. A factor such as a decision that a patient was not for active treatment could plausibly be associated with both no reperfusion treatment and death this strongly, so the lower mortality with early IVT alone should be interpreted with caution. For the small excess of deaths after IVT in NIHSS 1--5, the E-values were 1.73 (confidence limit 1.15) for early and 3.32 (1.68) for late/unknown IVT; deaths were rare, so the risk ratios were large (1.21 and 1.95) although the absolute differences were small.
 
-\begin{table}[H]
-\centering
-\small
-\caption{Matched-pair risk ratios (RR) and E-values for good outcome and in-hospital death in the main analysis, for early treatment groups. The E-value for the CI is for the confidence limit closest to no effect (1.0 means that the CI includes no effect). For in-hospital death, an RR below 1 means fewer deaths with treatment; the E-value is calculated from 1/RR.}
-\label{tab:supp_evalues}
-\begin{tabular}{llrrrrrr}
-\toprule
- & & \multicolumn{3}{c}{Good outcome} & \multicolumn{3}{c}{In-hospital death} \\
-\cmidrule(lr){3-5}\cmidrule(lr){6-8}
-NIHSS & Treatment & RR & E-value & E-value (CI) & RR & E-value & E-value (CI) \\
-\midrule
-1--5 & IVT early & 0.98 & 1.15 & 1.08 & 1.41 & 2.18 & 1.62 \\
-6--10 & IVT early & 1.17 & 1.62 & 1.56 & 0.75 & 1.98 & 1.68 \\
-11--15 & IVT early & 1.42 & 2.19 & 2.04 & 0.72 & 2.11 & 1.82 \\
- & MT early & 1.25 & 1.80 & 1.19 & 1.17 & 1.62 & 1.00 \\
- & IVT early + MT early & 1.49 & 2.35 & 1.99 & 0.43 & 4.07 & 2.18 \\
-16--20 & IVT early & 1.62 & 2.63 & 2.38 & 0.81 & 1.77 & 1.56 \\
- & MT early & 1.56 & 2.49 & 1.78 & 0.74 & 2.05 & 1.17 \\
- & IVT early + MT early & 2.02 & 3.46 & 2.89 & 0.50 & 3.39 & 2.51 \\
-21--25 & IVT early & 1.59 & 2.57 & 2.18 & 0.79 & 1.83 & 1.63 \\
- & MT early & 2.10 & 3.62 & 2.37 & 0.62 & 2.63 & 1.93 \\
- & IVT early + MT early & 2.12 & 3.66 & 2.80 & 0.46 & 3.81 & 3.01 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{chapters/tables/supp_evalues}
 
-{\footnotesize In NIHSS 1--5, the RR for in-hospital death is above 1 (more deaths with treatment) and the RR for good outcome is below 1 (fewer good outcomes with treatment); their E-values describe the confounding needed to explain away these differences. E-values for all trial groups are given with the analysis code.}
+{\footnotesize In NIHSS 1--5, the RR for in-hospital death is above 1 (more deaths with treatment); its E-value describes the confounding needed to explain away this difference. E-values for all trial groups are given with the analysis code.}
 
 \subsection*{14. Sensemakr: omitted variable bias}
 
 \textbf{What we did.} We applied the omitted variable bias framework of Cinelli and Hazlett\cite{cinelli_making_2020} to good outcome and in-hospital death. In each trial group, a linear probability model was fitted to the matched pairs, with the outcome regressed on treatment and the baseline characteristics (sex, pre-stroke mRS, arrival NIHSS, age, congestive heart failure, hypertension, diabetes, anticoagulant use for AF and AF diagnosis). Its treatment coefficient is the difference in percentage points, adjusted for any imbalance remaining after matching. From this model we calculated the robustness value ($RV_q$), the minimum partial $R^2$ that an unmeasured confounder would need with both treatment and outcome to reduce the difference to zero, and $RV_{q,\alpha}$, the minimum needed to make the 95\% CI include zero. We also calculated the adjusted difference if an unmeasured confounder were one, two or three times as strongly associated with treatment and outcome as a measured characteristic (pre-stroke mRS, arrival NIHSS or age). Groups with fewer than 20 matched pairs were not analysed. The formulas of the sensemakr package were implemented directly, and reproduce the package's published worked example. This analysis was added after the study protocol (Supplementary Section~\ref{sec:protocol}) was written.
 
-\textbf{In practice.} The E-value describes a hidden factor by risk ratios; sensemakr instead describes it by how much of the remaining variation in treatment and in outcome it explains, after the measured characteristics. A robustness value of 25\% means that a hidden factor would have to explain a quarter of the remaining variation in both whether patients were treated and whether they had a good outcome to account for the whole difference. Comparing with measured characteristics helps to judge whether such a factor is plausible. Pre-stroke mRS and age were matched exactly, so within the matched pairs they are almost unrelated to treatment and do not help. Arrival NIHSS was matched only in bands, so it is the most useful comparison.
+\textbf{In practice.} The E-value describes a hidden factor by risk ratios; sensemakr instead describes it by how much of the remaining variation in treatment and in outcome it explains, after the measured characteristics. A robustness value of 20\% means that a hidden factor would have to explain a fifth of the remaining variation in both whether patients were treated and whether they had a good outcome to account for the whole difference. Comparing with measured characteristics can help to judge whether such a factor is plausible, but pre-stroke mRS, NIHSS and age were all matching variables, so within the matched pairs they are almost unrelated to treatment and give little guidance.
 
-\textbf{What we found.} The regression estimates were close to the main analysis, except for early IVT in NIHSS 1--5 (3.3 percentage points, against $-$1.4), where adjusting for arrival NIHSS within the band had a similar effect to matching on exact NIHSS (analysis 1). For good outcome, robustness values were largest for early IVT plus early MT ($RV_{q,\alpha}$ 14.1\% to 17.8\%) and early IVT in NIHSS 6--25 (7.9\% to 11.7\%), and confounding three times as strong as within-band NIHSS would reduce these estimates by at most 6 percentage points (Supplementary Table~\ref{tab:supp_sensemakr}). Early IVT in NIHSS 1--5 was the exception: within this band, NIHSS explained 22.3\% of the remaining variation in treatment, so a hidden factor as strong as within-band NIHSS, acting against treatment, would change the difference to $-$4.1 percentage points. For in-hospital death, robustness values were smaller, because death is less common: 5.1\% to 17.7\% for early IVT plus early MT, but 2.4\% to 6.3\% for early IVT alone in NIHSS 6--25. The lower mortality with early IVT alone is therefore again the finding most open to unmeasured confounding. Small groups have low $RV_{q,\alpha}$ because their confidence intervals are wide. Supplementary Figure~\ref{fig:supp_sensemakr} shows robustness values for every trial group. Supplementary Figures~\ref{fig:supp_sensemakr_contours_good} and~\ref{fig:supp_sensemakr_contours_death} show, for each trial group, how the difference would change with an unmeasured confounder of any strength: in almost every group in NIHSS 6--25, confounders as strong as the measured characteristics lie well inside the line where the difference would fall to zero, whereas in NIHSS 1--5 the small adjusted difference in good outcome could be removed or reversed by a confounder as strong as within-band NIHSS.
+\textbf{What we found.} The regression estimates were within 0.9 percentage points of the paired differences in every group for good outcome, and within 0.8 for in-hospital death. For good outcome, an unmeasured confounder would need to explain 13.9\% to 19.5\% of the remaining variance in both treatment and outcome to make the 95\% CI include zero ($RV_{q,\alpha}$) with early IVT plus early MT, and 8.4\% to 13.9\% with early IVT in NIHSS 6--25 (Supplementary Table~\ref{tab:supp_sensemakr}). For IVT in NIHSS 1--5, $RV_{q,\alpha}$ was 4.0\% (early) and 1.8\% (late/unknown). In five late-treatment groups with perfusion imaging, the confidence interval already included zero. Within the matched pairs, pre-stroke mRS, NIHSS and age each explained less than 0.5\% of the remaining variation in treatment, and a confounder three times as strong as any of them would change the estimate of good outcome by at most 1.2 percentage points; these benchmarks therefore say little about confounders that were not matched. For in-hospital death, robustness values were smaller: $RV_{q,\alpha}$ was 2.1\% to 8.8\% with early IVT alone in NIHSS 6--25 and up to 18.1\% with early IVT plus early MT in NIHSS 21--25. For the small excess of deaths after IVT in NIHSS 1--5, $RV_{q,\alpha}$ was 0.1\% (early) and 1.1\% (late/unknown), so this excess could be removed by very weak confounding. As for the E-values, small groups have low robustness values because their confidence intervals are wide, not necessarily because their estimates are biased.
 
-\begin{table}[H]
-\centering
-\small
-\caption{Sensemakr results for good outcome and in-hospital death, for early treatment groups. Difference: treatment coefficient from a linear probability model in the matched pairs, adjusted for baseline characteristics (percentage points, 95\% CI). $RV_q$: partial $R^2$ (\%) that an unmeasured confounder would need with both treatment and outcome to reduce the difference to zero; $RV_{q,\alpha}$: to make the 95\% CI include zero. 3$\times$ NIHSS: adjusted difference if a confounder were three times as strongly associated with treatment and outcome as arrival NIHSS within the band.}
-\label{tab:supp_sensemakr}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{llrrrrrrr}
-\toprule
-& & \multicolumn{4}{c}{Good outcome} & \multicolumn{3}{c}{In-hospital death} \\
-\cmidrule(lr){3-6}\cmidrule(lr){7-9}
-NIHSS & Treatment & Difference (95\% CI) & $RV_q$ & $RV_{q,\alpha}$ & 3$\times$ NIHSS & Difference (95\% CI) & $RV_q$ & $RV_{q,\alpha}$ \\
-\midrule
-1--5 & IVT early & 3.3 (2.3 to 4.4) & 3.7 & 2.5 & $-$38.3 & 0.1 ($-$0.2 to 0.5) & 0.5 & 0.0 \\
-6--10 & IVT early & 9.6 (8.5 to 10.8) & 9.5 & 8.5 & 8.2 & $-$1.5 ($-$2.1 to $-$1.0) & 3.5 & 2.4 \\
-11--15 & IVT early & 13.5 (11.7 to 15.2) & 13.3 & 11.7 & 13.4 & $-$4.1 ($-$5.3 to $-$2.9) & 6.1 & 4.4 \\
- & MT early & 11.2 (3.2 to 19.3) & 11.1 & 3.3 & 7.3 & 1.3 ($-$4.0 to 6.6) & 2.1 & 0.0 \\
- & IVT early + MT early & 21.1 (15.5 to 26.7) & 19.7 & 14.9 & 15.5 & $-$5.2 ($-$8.0 to $-$2.5) & 10.4 & 5.1 \\
-16--20 & IVT early & 12.0 (10.2 to 13.8) & 13.4 & 11.5 & 11.6 & $-$5.4 ($-$7.2 to $-$3.6) & 6.3 & 4.3 \\
- & MT early & 12.9 (6.7 to 19.1) & 13.5 & 7.3 & 9.6 & $-$6.4 ($-$11.7 to $-$1.0) & 8.0 & 1.4 \\
- & IVT early + MT early & 21.9 (17.6 to 26.1) & 21.6 & 17.8 & 21.1 & $-$10.1 ($-$13.3 to $-$6.9) & 13.8 & 9.6 \\
-21--25 & IVT early & 8.3 (6.2 to 10.3) & 10.4 & 7.9 & 8.2 & $-$8.7 ($-$11.3 to $-$6.1) & 8.8 & 6.3 \\
- & MT early & 14.3 (8.3 to 20.3) & 16.9 & 10.2 & 13.8 & $-$16.7 ($-$23.7 to $-$9.7) & 17.0 & 10.2 \\
- & IVT early + MT early & 17.3 (12.6 to 22.0) & 18.8 & 14.1 & 17.2 & $-$21.1 ($-$25.8 to $-$16.3) & 22.2 & 17.7 \\
-\bottomrule
-\end{tabular}}
-\end{table}
+\input{chapters/tables/supp_sensemakr}
 
 {\footnotesize Results for all trial groups, including benchmark bounds for pre-stroke mRS, NIHSS and age, are given with the analysis code.}
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_sensitivity_sensemakr_chart.png}
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_similarity_sensitivity_sensemakr_chart.png}
 \caption{Sensemakr robustness values for good outcome (left) and in-hospital death (right) in each trial group with at least 20 matched pairs. Pale bars: $RV_q$, the partial $R^2$ (\% of the remaining variance) that an unmeasured confounder would need with both treatment and outcome to reduce the difference to zero. Dark bars: $RV_{q,\alpha}$, the partial $R^2$ needed to make the 95\% CI include zero.}
 \label{fig:supp_sensemakr}
 \alttext{Horizontal bar chart in two panels, good outcome and in-hospital death, sharing a vertical list of trial groups. For each group, a pale bar shows the robustness value for the estimate and a dark bar the robustness value for the confidence interval, as a percentage of remaining variance. For good outcome the longest bars, about 19 to 22 percent, are for early thrombolysis plus early thrombectomy. Bars for in-hospital death are shorter, and very short for thrombolysis in NIHSS 1--10.}
@@ -1193,7 +384,7 @@ NIHSS & Treatment & Difference (95\% CI) & $RV_q$ & $RV_{q,\alpha}$ & 3$\times$ 
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_sensitivity_sensemakr_contours_outcome_target.png}
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_similarity_sensitivity_sensemakr_contours_outcome_target.png}
 \caption{Sensemakr contour plots for good outcome at discharge, by trial group. Each panel shows the adjusted difference (percentage points) for a hypothetical unmeasured confounder with a given partial $R^2$ with treatment (horizontal axis) and with the outcome (vertical axis), from the linear probability model in the matched pairs. Solid grey contours are positive and dashed grey contours negative differences; the red dashed line is where the difference would fall to zero. The blue star is the unadjusted estimate, and black markers show confounders 1, 2 and 3 times as strongly associated with treatment and outcome as pre-stroke mRS (circles), arrival NIHSS (squares) and age (triangles). Trial groups with at least 20 matched pairs are shown.}
 \label{fig:supp_sensemakr_contours_good}
 \alttext{Grid of small contour plots, one per trial group. In each, curved contour lines show how the difference in good outcome would shrink as an unmeasured confounder becomes more strongly associated with treatment and outcome, with a red dashed line where it would reach zero. In almost every group the benchmark markers sit near the origin, well inside the red line; in NIHSS 1--5 with early thrombolysis, the NIHSS markers lie beyond it.}
@@ -1201,7 +392,7 @@ NIHSS & Treatment & Difference (95\% CI) & $RV_q$ & $RV_{q,\alpha}$ & 3$\times$ 
 
 \begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_sensitivity_sensemakr_contours_death.png}
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{chapters/images/all_ischaemic_stroke_target_trials_similarity_sensitivity_sensemakr_contours_death.png}
 \caption{Sensemakr contour plots for in-hospital death, by trial group. Negative differences mean fewer deaths in treated patients. Each panel shows the adjusted difference (percentage points) for a hypothetical unmeasured confounder with a given partial $R^2$ with treatment (horizontal axis) and with the outcome (vertical axis), from the linear probability model in the matched pairs. Solid grey contours are positive and dashed grey contours negative differences; the red dashed line is where the difference would fall to zero. The blue star is the unadjusted estimate, and black markers show confounders 1, 2 and 3 times as strongly associated with treatment and outcome as pre-stroke mRS (circles), arrival NIHSS (squares) and age (triangles). Trial groups with at least 20 matched pairs are shown.}
 \label{fig:supp_sensemakr_contours_death}
 \alttext{Grid of small contour plots, one per trial group, for the difference in in-hospital death, with a red dashed line where the difference would reach zero and markers for confounders as strong as measured characteristics. The red lines lie closer to the origin than for good outcome.}
@@ -1244,7 +435,7 @@ Item & Recommendation & How it is addressed \\
 5 & Describe each data source: purpose, type, setting, location, period and any linkage. & Patients and methods, Data source: SSNAP, the national audit of stroke care for England and Wales, admissions 2020--2025, accessed through HQIP (HQIP515). No linkage was used. \\
 6a / 7a & Eligibility criteria, and how they were operationalised. & Table~\ref{tab:target_trial} (Eligibility); Patients and methods, Study population. Infarction, arrival NIHSS within the band and a recorded discharge mRS; IVT after MT excluded. Supplementary Figure~\ref{fig:supp_flow} gives the numbers at each step. \\
 6b / 7b & Treatment strategies, and how they were operationalised. & Table~\ref{tab:target_trial} (Treatment strategies); Patients and methods, Treatment groups, and Supplementary Section~\ref{sec:supp_methods}: early and late/unknown defined at 270 minutes from onset, with unknown onset included in late/unknown, perfusion imaging for late/unknown groups, exact match to each group's pattern, and no IVT or MT for controls. \\
-6c / 7c & Assignment procedures (random, and whether open-label), and how individuals were classified in the data. & Table~\ref{tab:target_trial} (Assignment): random, open-label allocation at arrival in the target trial. Emulation by treatment received with 1:1 exact matching, each control used up to three times within a trial group; following risk set matching, controls had to have arrived at hospital by, and still be in hospital at, the treated patient's treatment time, judged from onset when both onset times were known and otherwise from arrival (Patients and methods, Matching). \\
+6c / 7c & Assignment procedures (random, and whether open-label), and how individuals were classified in the data. & Table~\ref{tab:target_trial} (Assignment): random, open-label allocation at arrival in the target trial. Emulation by treatment received with 1:1 nearest-neighbour (similarity) matching within NIHSS band, each control used up to three times within a trial group; following risk set matching, controls had to have arrived at hospital by, and still be in hospital at, the treated patient's treatment time, judged from onset when both onset times were known and otherwise from arrival (Patients and methods, Matching). \\
 6d / 7d & Start and end of follow-up, and how they were determined in the data. & Table~\ref{tab:target_trial} (Time zero, Follow-up): time zero at stroke onset, with follow-up to discharge or in-hospital death; eligibility assessed at hospital arrival. The incomplete alignment of time zero, eligibility and assignment is stated in Table~\ref{tab:target_trial} and the Discussion, partly addressed by requiring controls to have arrived at, and still be in, hospital at the treated patient's treatment time, and tested with a landmark analysis. \\
 6e / 7e & Outcomes, and how they were ascertained. & Patients and methods, Outcomes: definitions of good outcome, in-hospital death, discharge mRS, length of stay and discharge destination, all from SSNAP discharge data. \\
 6f / 7f & Causal contrasts and effect measures, and their observational analogues. & Table~\ref{tab:target_trial} (Causal contrast): per-protocol effect in the target trial; observational analogue of the per-protocol effect in the treated, estimated from matched pairs. Patients and methods, Statistical analysis: differences in percentage points, matched-pair odds ratios and mean differences. \\
@@ -1253,16 +444,16 @@ Item & Recommendation & How it is addressed \\
 \addlinespace
 \multicolumn{3}{l}{\textbf{Results}}\\
 8 & Numbers assessed, eligible and assigned to each strategy, preferably with a flow diagram. & Results, Study population and matching; Supplementary Figure~\ref{fig:supp_flow} (flow diagram); Supplementary Table~\ref{tab:supp_matching} (treated and matched patients in each trial group). \\
-9 & Baseline characteristics by treatment strategy. & Table~\ref{tab:baseline_compact} (four common treatment types); Supplementary Table~\ref{tab:baseline_matched} (matching variables and treatment times); Supplementary Table~\ref{tab:supp_baseline_unmatched} (characteristics not used in matching, with standardised mean differences). \\
+9 & Baseline characteristics by treatment strategy. & Table~\ref{tab:baseline_compact} (four treatments in NIHSS 16--20); Supplementary Tables~\ref{tab:supp_baseline_continuous}, \ref{tab:supp_baseline_binary} and~\ref{tab:supp_baseline_timing} (all characteristics and onset, arrival and treatment times for each trial group, with standardised mean differences); Supplementary Tables~\ref{tab:supp_matching} and~\ref{tab:supp_pair_agreement} (agreement within pairs). \\
 10 & Length of follow-up and reasons it ended. & Follow-up ended at discharge or in-hospital death. Length of stay (the length of follow-up) is reported by arm (Figure~\ref{fig:length_of_stay}, Supplementary Table~\ref{tab:supp_length_of_stay}), and in-hospital death by arm (Figure~\ref{fig:death}). \\
 11 & Missing data by treatment strategy. & Results, Study population and matching; Supplementary Section~\ref{sec:supp_flow}: no missing good outcome, death or discharge mRS; length of stay missing for 4 treated patients, and discharge destination for 1 treated patient, with none missing in untreated controls. No treated patients or untreated controls were missing a matching variable. \\
 12 & Frequency or distribution of each outcome by treatment strategy. & Figures~\ref{fig:outcome_target}--\ref{fig:discharge_destination}; Supplementary Tables~\ref{tab:supp_outcome_target}--\ref{tab:supp_discharge_destination}. \\
 13 & Estimates for each causal contrast, with precision, on absolute and relative scales. & Absolute: differences in percentage points and mean differences with 95\% CIs. Relative: matched-pair odds ratios with 95\% CIs (Supplementary Tables~\ref{tab:supp_outcome_target} and~\ref{tab:supp_death}) and risk ratios (Supplementary Table~\ref{tab:supp_evalues}). \\
-14 & Results of additional and sensitivity analyses. & Results, Sensitivity analyses; Supplementary Table~\ref{tab:sensitivity}; Supplementary Section~\ref{sec:supp_sensitivity}, Supplementary Tables~\ref{tab:supp_sens_all_good}, \ref{tab:supp_sens_all_death}, \ref{tab:supp_evalues}, \ref{tab:supp_sensemakr} and~\ref{tab:supp_seeds}; Supplementary Figures~\ref{fig:supp_sens_good}, \ref{fig:supp_sens_death}, \ref{fig:supp_sensemakr}, \ref{fig:supp_sens_good_further}, \ref{fig:supp_sens_death_further} and~\ref{fig:supp_sens_outcome_definitions}. \\
+14 & Results of additional and sensitivity analyses. & Results, Sensitivity analyses; Supplementary Table~\ref{tab:sensitivity}; Supplementary Section~\ref{sec:supp_sensitivity}, Supplementary Tables~\ref{tab:supp_sens_all_good}, \ref{tab:supp_sens_all_death}, \ref{tab:supp_evalues}, \ref{tab:supp_sensemakr} and~\ref{tab:supp_seeds}; Supplementary Figures~\ref{fig:supp_sens_good}, \ref{fig:supp_sens_death}, \ref{fig:supp_sensemakr}, \ref{fig:supp_sensemakr_contours_good}, \ref{fig:supp_sensemakr_contours_death}, \ref{fig:supp_sens_good_further}, \ref{fig:supp_sens_death_further} and~\ref{fig:supp_sens_outcome_definitions}. \\
 \addlinespace
 \multicolumn{3}{l}{\textbf{Discussion}}\\
 15 & Interpret the main findings in the light of their precision and the assumptions. & Discussion (Main findings; Comparison with clinical trials; Stroke severity and the type and timing of treatment) and Conclusion. The mortality results are interpreted with reference to the E-values. \\
-16 & Discuss differences from the target trial and the plausibility of the assumptions. & Discussion, Strengths and limitations: residual confounding (including LVO and treatment decisions), imbalance within NIHSS bands, misalignment of time zero, eligibility and assignment (immortal time bias), grouping of unknown onset times with late treatment, discharge rather than 90-day outcomes, and the findings of the sensitivity analyses. \\
+16 & Discuss differences from the target trial and the plausibility of the assumptions. & Discussion, Strengths and limitations: residual confounding (including LVO and treatment decisions), similarity rather than exact matching, control reuse, misalignment of time zero, eligibility and assignment (immortal time bias), grouping of unknown onset times with late treatment, discharge rather than 90-day outcomes, and the findings of the sensitivity analyses. \\
 \addlinespace
 \multicolumn{3}{l}{\textbf{Other information}}\\
 17 & Ethics approval, with approval numbers. & Patients and methods, Ethics: section 251 approval for SSNAP (ECC 6-02(FT3)/2012), HQIP approval (HQIP515), and confirmation that research ethics approval was not required (NHS Health Research Authority decision tool). \\
