@@ -20,6 +20,17 @@ Thirty-nine trial groups were defined. In the text, figures and tables, groups a
 \end{itemize}
 Because perfusion imaging is recorded only in the thrombectomy section of SSNAP, the five IVT late/unknown (perfusion) groups (IVT without MT) could not contain any patients. They are listed for completeness but are not reported in the Results.
 
+\subsection*{Directed Acyclic Graph (DAG)}
+
+Figure \ref{fig:dag} shows the presumed DAG for outcome and treatment choice, compiled from multiple information sources.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{chapters/images/thrombolysis_thrombectomy_non_mild_stroke_early_arrival_dag.png}
+    \caption{A presumed Directed Acyclic Graph, used to structure models. The DAG is a consolidation of knowledge from multiple sources, including correlation analysis, feature selection, temporal knowledge of order of events, literature evidence, and clinician review. Solid lines and sashed lines distinguish stronger and weaker effects.}
+    \label{fig:dag}
+\end{figure}
+
 \subsection*{Matching}
 
 For each trial group, the pool of potential controls was all patients in the same NIHSS band who received neither IVT nor MT and had complete data on the matching variables (no patient in an NIHSS band was missing a matching variable); in trial groups with any early treatment, untreated patients with an unknown onset time were also excluded from the pool (see below). Each treated patient was matched 1:1 to the most similar untreated patient in the pool (nearest-neighbour matching)\cite{rubin_using_1979, rosenbaum_constructing_1985, stuart_matching_2010}. NIHSS band was matched exactly, because each trial is defined within a band. Seven further variables were matched by similarity: arrival NIHSS score, pre-stroke mRS, age band (as the midpoint of the band), anticoagulant use for AF, AF diagnosis (pre-existing or newly diagnosed on admission), diabetes and hypertension. Each variable was divided by its standard deviation among the trial group's treated and untreated patients together, and the distance between a treated patient and a potential control was the Euclidean distance across the seven scaled variables,
