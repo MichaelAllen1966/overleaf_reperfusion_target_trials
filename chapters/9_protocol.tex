@@ -2,7 +2,7 @@
 
 \noindent\textit{Protocol for a series of emulated target trials of intravenous thrombolysis and mechanical thrombectomy by stroke severity and timing, using Sentinel Stroke National Audit Programme (SSNAP) data. Version 1.0, 17 November 2026.}
 
-\noindent\textit{This protocol was written after the analysis was completed, to set out the study design and analysis in a single structured document. It was not registered in advance. It describes the analysis as carried out, including sensitivity analyses added after the draft manuscript was checked against the TARGET reporting guideline. After this version was written, the matching was changed from exact matching to nearest-neighbour (similarity) matching, with additional rules on the timing and reuse of controls, and further sensitivity analyses were added; these changes are described in Supplementary Section~\ref{sec:supp_methods} (Matching) and Supplementary Section~\ref{sec:supp_sensitivity}, and the results reported in the paper are from the revised analysis.}
+\noindent\textit{This protocol was written after the analysis was completed, to set out the study design and analysis in a single structured document. It was not registered in advance. It describes the analysis as carried out, including sensitivity analyses added after the draft manuscript was checked against the TARGET reporting guideline.}
 
 \subsection{Background and rationale}
 
@@ -40,7 +40,7 @@ Eligibility & Adults admitted with ischaemic stroke and an arrival NIHSS within 
 \addlinespace
 Treatment strategies & Treatment with the trial's reperfusion strategy (IVT and/or MT, early or late/unknown, with or without perfusion imaging for late/unknown treatment) versus no reperfusion treatment. & Treated arm: patients in the band whose recorded treatment exactly matches the trial's pattern. Control arm: patients in the band who received neither IVT nor MT. \\
 \addlinespace
-Assignment & Random allocation at hospital arrival. Allocation is open-label. & Classification by treatment received. Each treated patient is matched 1:1, without replacement within each trial, to an untreated patient on pre-stroke mRS, NIHSS band, age band, AF diagnosis, anticoagulant use for AF and diabetes. \\
+Assignment & Random allocation at hospital arrival. Allocation is open-label. & Classification by treatment received. Each treated patient is matched 1:1 to the most similar untreated patient in the same NIHSS band (nearest-neighbour matching) on arrival NIHSS, pre-stroke mRS, age band, AF diagnosis, anticoagulant use for AF, diabetes and hypertension. Controls must have arrived at, and still be in, hospital at the treated patient's treatment time, and each may be used up to three times within a trial. \\
 \addlinespace
 Time zero & Stroke onset, from which the timing of treatment is measured. Eligibility is assessed, and treatment assigned, at hospital arrival. & Stroke onset. Treatment is early (within 4.5 hours of onset) or late/unknown (more than 4.5 hours after onset, or onset time not known). Eligibility is assessed at hospital arrival, and treatment status is taken from treatment received at any point during the admission, so time zero, eligibility and assignment are not fully aligned. \\
 \addlinespace
@@ -85,16 +85,19 @@ The comparison strategy in every group is no reperfusion treatment: patients in 
 
 In the target trial, eligible patients would be randomly allocated at hospital arrival. In the emulation, patients are classified by the treatment they received, and matching is used to make treated and untreated patients alike at baseline.
 
-For each trial group, the pool of potential controls is all patients in the same NIHSS band who received neither IVT nor MT and have complete data on the matching variables. Each treated patient is matched 1:1, without replacement within the trial group, to an untreated patient with identical values of six variables\cite{stuart_matching_2010}:
+For each trial group, the pool of potential controls is all patients in the same NIHSS band who received neither IVT nor MT and have complete data on the matching variables. Each treated patient is matched 1:1 to the most similar untreated patient in the pool (nearest-neighbour matching)\cite{rubin_using_1979, rosenbaum_constructing_1985, stuart_matching_2010}. NIHSS band is matched exactly, because each trial is defined within a band. Seven further variables are matched by similarity:
 \begin{itemize}
+\item arrival NIHSS score;
 \item pre-stroke mRS;
-\item NIHSS band;
 \item age band;
 \item anticoagulant use for atrial fibrillation (AF);
-\item AF diagnosis (pre-existing or newly diagnosed on admission); and
-\item diabetes.
+\item AF diagnosis (pre-existing or newly diagnosed on admission);
+\item diabetes; and
+\item hypertension.
 \end{itemize}
-These variables describe the patient before or at arrival and are related to both the likelihood of treatment and outcome. Within each combination of matching variables, treated and untreated patients are put in random order and paired off, using a fixed random seed (42). Treated patients without a match, including those missing any matching variable, are excluded from that trial, and the percentage matched is reported for each group. Matching is carried out separately for each trial group, so an untreated patient may serve as a control in more than one group.
+These variables describe the patient before or at arrival and are related to both the likelihood of treatment and outcome. Each variable is divided by its standard deviation, and the distance between a treated patient and a potential control is the Euclidean distance across the seven scaled variables. Each treated patient is paired with the eligible control at the smallest distance, chosen at random among equally close controls, using a fixed random seed (42). No caliper is applied.
+
+Following risk set matching\cite{li2001balanced, lu_propensity_2005, thomas_matching_2020}, a control must be a patient who could still have been treated at the time the treated patient was treated: the control must still be in hospital at that time (taking discharge or death as arrival plus length of stay plus one day), judged from onset when both onset times are known and otherwise from arrival, and, when both onset times are known, must have arrived at hospital by that time. In trial groups with any early treatment, untreated patients with an unknown onset time are not used as controls. Treated patients are matched in descending order of arrival-to-treatment time, and each untreated patient may be a control for up to three treated patients within a trial group. Treated patients without an eligible control, including those missing any matching variable, are excluded from that trial, and the percentage matched is reported for each group. Matching is carried out separately for each trial group, so an untreated patient may serve as a control in more than one group.
 
 \subsection{Time zero and follow-up}
 
@@ -129,7 +132,7 @@ Interpreting each comparison as a causal effect requires:
 
 Each trial group is analysed as a separate emulated trial, comparing treated patients with their matched controls. All analyses use paired methods.
 
-\textbf{Baseline characteristics.} Baseline characteristics of the matched patients are described for each trial group. The matching variables are identical between arms by design. For characteristics not used in matching (arrival NIHSS within the band, sex, hypertension and congestive heart failure), balance is summarised with the standardised mean difference. Onset-to-treatment times are described for the treated arm.
+\textbf{Baseline characteristics.} Baseline characteristics of the matched patients are described for each trial group. Balance is summarised with the standardised mean difference for every characteristic, matched or not, and agreement within pairs is described for each matching variable. Onset-to-arrival times are described for both arms and onset-to-treatment times for the treated arm.
 
 \textbf{Binary outcomes.} For good outcome and in-hospital death, the percentage with the outcome in each arm and the difference in percentage points (treated minus untreated) are reported. The 95\% CI of the difference is calculated from the mean and standard deviation of the within-pair differences using a normal approximation. The matched-pair odds ratio is calculated from discordant pairs, with its 95\% CI on the log scale; it is not calculated when there are no discordant pairs in one direction. Differences are tested with McNemar's test\cite{mcnemar_note_1947}, using the exact binomial version when there are fewer than 25 discordant pairs and the continuity-corrected chi-squared version otherwise.
 
@@ -147,17 +150,24 @@ Treated patients missing any matching variable cannot be matched and are exclude
 
 \subsection{Sensitivity analyses}\label{sec:prot_sensitivity}
 
-Sensitivity analyses 1 to 5 repeat the comparisons of good outcome, in-hospital death and discharge mRS, with Holm adjustment across trial groups within each analysis and outcome.
+Sensitivity analyses 1 to 5 and 7 to 12 repeat the comparisons of good outcome, in-hospital death and discharge mRS, with Holm adjustment across trial groups within each analysis and outcome.
 \begin{enumerate}
-\item \textbf{Exact NIHSS:} add arrival NIHSS score to the matching variables, to remove imbalance in severity within NIHSS bands.
-\item \textbf{More covariates:} add sex, hypertension and congestive heart failure to the matching variables.
+\item \textbf{Exact NIHSS:} require the same arrival NIHSS score, instead of matching on it by similarity.
+\item \textbf{More covariates:} add sex and congestive heart failure to the matching variables.
 \item \textbf{Known onset time:} restrict both arms to patients with a known stroke onset time.
 \item \textbf{Large-vessel occlusion:} in groups that include MT, restrict both arms to patients with a recorded large-vessel occlusion (LVO). IVT-only groups are not repeated.
 \item \textbf{Landmark at 1 day:} using the primary matched pairs, keep only pairs in which both patients were still in hospital 1 day after arrival.
 \item \textbf{Length of stay in survivors:} compare length of stay in pairs in which both patients survived to discharge.
-\item[13.] \textbf{E-values:} for good outcome and in-hospital death, calculate the matched-pair risk ratio, with its 95\% CI\cite{agresti_categorical_2013}, and the E-value for the estimate and for the confidence limit closest to the null\cite{vanderweele_sensitivity_2017}.
+\item \textbf{Control reuse:} use each untreated patient as a control only once, and then without limit, within a trial group.
+\item \textbf{Early/late cut-off:} define early treatment as within 240, and then 300, minutes of onset.
+\item \textbf{Thrombectomy-capable teams:} restrict both arms to stroke teams that gave at least 10 thrombectomies.
+\item \textbf{Good-outcome definition:} using the primary matched pairs, define good outcome as mRS 0--2 only; mRS 0--1 or no worse than before the stroke; and mRS 0--3 or no worse than before the stroke.
+\item \textbf{Random choice of control:} repeat the primary matching with 20 different random seeds.
+\item \textbf{Leaving out a matching variable:} repeat the matching without age, and then without pre-stroke mRS.
+\item \textbf{E-values:} for good outcome and in-hospital death, calculate the matched-pair risk ratio, with its 95\% CI\cite{agresti_categorical_2013}, and the E-value for the estimate and for the confidence limit closest to the null\cite{vanderweele_sensitivity_2017}.
+\item \textbf{Sensemakr:} for good outcome and in-hospital death, fit a linear probability model in the matched pairs and calculate robustness values for omitted variable bias\cite{cinelli_making_2020}.
 \end{enumerate}
-Analyses 1 to 4 repeat the matching, so their matched populations differ slightly from the primary analysis. Results are compared with the primary analysis by the number of groups with the same direction of effect, the number statistically significant, and the median change in the estimate.
+Analyses 1 to 4, 7 to 9 and 12 repeat the matching, so their matched populations differ slightly from the primary analysis. Results are compared with the primary analysis by the number of groups with the same direction of effect, the number statistically significant, and the median change in the estimate.
 
 \subsection{Reporting}
 
